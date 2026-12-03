@@ -1,0 +1,82 @@
+root = true
+
+# ---------------------------------------------------------------------------
+# All files
+# ---------------------------------------------------------------------------
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Markdown: two trailing spaces are a line break, so keep them.
+[*.md]
+trim_trailing_whitespace = false
+
+# Project files, JSON and front-end files.
+[*.{csproj,props,targets,json,yml,yaml,ts,js,html,css,scss}]
+indent_size = 2
+
+# Visual Studio writes solution files with tabs, CRLF and a BOM.
+[*.sln]
+charset = utf-8-bom
+end_of_line = crlf
+indent_style = tab
+
+# ---------------------------------------------------------------------------
+# C#: aligned with the C# Coding Guidelines (Dennis Doomen) used in this repo.
+# Set to "suggestion" so they show in the IDE without breaking the build.
+# ---------------------------------------------------------------------------
+[*.cs]
+
+# Braces on their own line, as in the existing code.
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+# using directives: System first, outside the namespace.
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:suggestion
+
+# AV1520: only use var when the type is evident; never for built-in types.
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# AV1702 / AV1705: PascalCase for types and members, camelCase for private fields
+# without a "_" prefix.
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.camel_case.capitalization = camel_case
+dotnet_naming_rule.private_fields_are_camel_case.symbols = private_fields
+dotnet_naming_rule.private_fields_are_camel_case.style = camel_case
+dotnet_naming_rule.private_fields_are_camel_case.severity = suggestion
+
+dotnet_naming_symbols.types_and_members.applicable_kinds = class, struct, interface, enum, delegate, method, property, event
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_rule.types_and_members_are_pascal_case.symbols = types_and_members
+dotnet_naming_rule.types_and_members_are_pascal_case.style = pascal_case
+dotnet_naming_rule.types_and_members_are_pascal_case.severity = suggestion
+
+# AV1709: generic type parameters start with T.
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
+dotnet_naming_style.prefix_t.required_prefix = T
+dotnet_naming_style.prefix_t.capitalization = pascal_case
+dotnet_naming_rule.type_parameters_start_with_t.symbols = type_parameters
+dotnet_naming_rule.type_parameters_start_with_t.style = prefix_t
+dotnet_naming_rule.type_parameters_start_with_t.severity = suggestion
+
+# Interfaces start with I.
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefix_i.required_prefix = I
+dotnet_naming_style.prefix_i.capitalization = pascal_case
+dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_start_with_i.style = prefix_i
+dotnet_naming_rule.interfaces_start_with_i.severity = suggestion
+
+# Generated EF Core migrations are not hand-written; don't flag them.
+[**/Migrations/*.cs]
+generated_code = true

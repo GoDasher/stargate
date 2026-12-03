@@ -1,4 +1,4 @@
-﻿namespace StargateAPI.Business.Dtos
+namespace StargateAPI.Business.Dtos
 {
     public class PersonAstronaut
     {

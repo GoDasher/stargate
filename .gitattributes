@@ -1,0 +1,19 @@
+# Store and check out text files with LF on every OS, regardless of core.autocrlf.
+* text=auto eol=lf
+
+# Visual Studio expects CRLF in solution files.
+*.sln text eol=crlf
+
+# Windows scripts need CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files: never touch line endings or diff as text.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.db binary
+*.dll binary
+*.exe binary
+*.tgz binary
