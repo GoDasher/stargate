@@ -1,4 +1,5 @@
 using System.Net;
+using StargateAPI.Business.Commands;
 using StargateAPI.Business.Data;
 using StargateAPI.Business.Queries;
 using StargateAPI.Specs.TestSupport;
@@ -13,8 +14,7 @@ public sealed class GetPersonByNameHandlerSpecs : IDisposable
     public async Task Returns_the_person_with_their_current_astronaut_details()
     {
         database.AddPerson("Sally Ride");
-        await new AstronautCareer(database, "Sally Ride")
-            .AddDuty("Mission Specialist", "LT", new DateTime(1983, 6, 18));
+        await AddDuty(Duty("Sally Ride", "Mission Specialist", "LT", new DateTime(1983, 6, 18)));
 
         GetPersonByNameResult result = await Handle("Sally Ride");
 
@@ -68,6 +68,23 @@ public sealed class GetPersonByNameHandlerSpecs : IDisposable
         using StargateContext context = database.CreateContext();
         return await new GetPersonByNameHandler(context)
             .Handle(new GetPersonByName { Name = name }, CancellationToken.None);
+    }
+
+    private async Task AddDuty(CreateAstronautDuty request)
+    {
+        using StargateContext context = database.CreateContext();
+        await new CreateAstronautDutyHandler(context).Handle(request, CancellationToken.None);
+    }
+
+    private static CreateAstronautDuty Duty(string name, string dutyTitle, string rank, DateTime dutyStartDate)
+    {
+        return new CreateAstronautDuty
+        {
+            Name = name,
+            Rank = rank,
+            DutyTitle = dutyTitle,
+            DutyStartDate = dutyStartDate
+        };
     }
 
     public void Dispose()
