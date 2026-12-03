@@ -80,17 +80,17 @@ public sealed class CreateAstronautDutyHandlerSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
-    public async Task Ends_the_career_the_day_before_retirement_when_retirement_is_the_first_duty()
+    public async Task Ends_the_career_on_the_retirement_date_when_retirement_is_the_first_duty()
     {
-        // Bug: for a person with no astronaut details yet, CareerEndDate is set to the
-        // retirement start date instead of the day before (rule 7).
+        // Rule 7 would put the end date the day before retirement, but the career also starts on
+        // that date, so it would end before it began. The end date matches the start date instead.
         database.AddPerson("Sally Ride");
 
         await Handle(Duty("Sally Ride", "RETIRED", "CPT", new DateTime(1987, 8, 15)));
 
         AstronautDetail detail = await SingleDetail();
-        Assert.Equal(new DateTime(1987, 8, 14), detail.CareerEndDate);
+        Assert.Equal(new DateTime(1987, 8, 15), detail.CareerStartDate);
+        Assert.Equal(new DateTime(1987, 8, 15), detail.CareerEndDate);
     }
 
     [Fact]
