@@ -39,10 +39,8 @@ public sealed class GetPersonByNameHandlerSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Finds_a_person_whose_name_contains_an_apostrophe()
     {
-        // Bug: the name is pasted into the SQL text instead of being passed as a parameter.
         database.AddPerson("Miles O'Brien");
 
         GetPersonByNameResult result = await Handle("Miles O'Brien");
@@ -51,11 +49,10 @@ public sealed class GetPersonByNameHandlerSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Treats_sql_in_the_name_as_plain_text()
     {
-        // Bug: SQL injection. This name closes the quoted string, adds "OR 1=1" and comments
-        // out the rest of the query, so it matches every row and returns someone else's record.
+        // If the name were pasted into the SQL text, this would close the quoted string, add
+        // "OR 1=1" and comment out the rest, matching every row and returning someone else's record.
         database.AddPerson("Sally Ride");
 
         GetPersonByNameResult result = await Handle("x' OR 1=1 --");

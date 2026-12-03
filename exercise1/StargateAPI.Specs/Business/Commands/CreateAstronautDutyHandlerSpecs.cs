@@ -94,11 +94,8 @@ public sealed class CreateAstronautDutyHandlerSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Adds_a_duty_for_a_person_whose_name_contains_an_apostrophe()
     {
-        // Bug: the name is pasted into the SQL text instead of being passed as a parameter, so
-        // an apostrophe breaks the query (and the same hole allows SQL injection).
         database.AddPerson("Miles O'Brien");
 
         await Handle(Duty("Miles O'Brien", "Chief Engineer", "CPO", new DateTime(2024, 1, 15)));

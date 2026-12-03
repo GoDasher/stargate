@@ -37,6 +37,18 @@ public sealed class GetAstronautDutiesByNameHandlerSpecs : IDisposable
     }
 
     [Fact]
+    public async Task Finds_the_duties_of_a_person_whose_name_contains_an_apostrophe()
+    {
+        database.AddPerson("Miles O'Brien");
+        await AddDuty(Duty("Miles O'Brien", "Chief Engineer", "CPO", new DateTime(2024, 1, 15)));
+
+        GetAstronautDutiesByNameResult result = await Handle("Miles O'Brien");
+
+        Assert.Equal("Miles O'Brien", result.Person.Name);
+        Assert.Equal(new[] { "Chief Engineer" }, result.AstronautDuties.Select(duty => duty.DutyTitle));
+    }
+
+    [Fact]
     [Trait("Category", TestCategories.KnownBug)]
     public async Task Reports_not_found_for_an_unknown_name()
     {

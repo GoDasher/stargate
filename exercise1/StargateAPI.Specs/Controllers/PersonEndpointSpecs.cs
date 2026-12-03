@@ -68,10 +68,8 @@ public sealed class PersonEndpointSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Retrieves_a_person_whose_name_contains_an_apostrophe()
     {
-        // Bug: the name is pasted into the SQL text, so the query fails and the API returns 500.
         await client.PostAsJsonAsync("/Person", "Miles O'Brien");
 
         HttpResponseMessage response = await client.GetAsync("/Person/Miles O'Brien");
