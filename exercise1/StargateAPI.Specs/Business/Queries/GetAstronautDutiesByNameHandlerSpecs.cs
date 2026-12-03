@@ -1,0 +1,62 @@
+using System.Net;
+using StargateAPI.Business.Data;
+using StargateAPI.Business.Queries;
+using StargateAPI.Specs.TestSupport;
+
+namespace StargateAPI.Specs.Business.Queries;
+
+public sealed class GetAstronautDutiesByNameHandlerSpecs : IDisposable
+{
+    private readonly TestDatabase database = new();
+
+    [Fact]
+    public async Task Returns_the_person_and_their_duties_newest_first()
+    {
+        database.AddPerson("Sally Ride");
+        var career = new AstronautCareer(database, "Sally Ride");
+        await career.AddDuty("Mission Specialist", "LT", new DateTime(1983, 6, 18));
+        await career.AddDuty("Flight Engineer", "CPT", new DateTime(1984, 10, 5));
+
+        GetAstronautDutiesByNameResult result = await Handle("Sally Ride");
+
+        Assert.Equal("Sally Ride", result.Person.Name);
+        Assert.Equal(
+            new[] { "Flight Engineer", "Mission Specialist" },
+            result.AstronautDuties.Select(duty => duty.DutyTitle));
+    }
+
+    [Fact]
+    public async Task Returns_no_duties_for_a_person_who_has_never_been_an_astronaut()
+    {
+        database.AddPerson("Jane Civilian");
+
+        GetAstronautDutiesByNameResult result = await Handle("Jane Civilian");
+
+        Assert.Equal("Jane Civilian", result.Person.Name);
+        Assert.Empty(result.AstronautDuties);
+    }
+
+    [Fact]
+    [Trait("Category", TestCategories.KnownBug)]
+    public async Task Reports_not_found_for_an_unknown_name()
+    {
+        // Bug: when no person matches, the handler dereferences a null person and throws
+        // NullReferenceException instead of reporting that the person wasn't found.
+        GetAstronautDutiesByNameResult result = await Handle("Nobody");
+
+        Assert.False(result.Success);
+        Assert.Equal((int)HttpStatusCode.NotFound, result.ResponseCode);
+    }
+
+    private async Task<GetAstronautDutiesByNameResult> Handle(string name)
+    {
+        using StargateContext context = database.CreateContext();
+        return await new GetAstronautDutiesByNameHandler(context)
+            .Handle(new GetAstronautDutiesByName { Name = name }, CancellationToken.None);
+    }
+
+    public void Dispose()
+    {
+        database.Dispose();
+    }
+}

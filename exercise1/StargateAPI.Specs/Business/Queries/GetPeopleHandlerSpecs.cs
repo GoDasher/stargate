@@ -1,0 +1,52 @@
+using StargateAPI.Business.Data;
+using StargateAPI.Business.Dtos;
+using StargateAPI.Business.Queries;
+using StargateAPI.Specs.TestSupport;
+
+namespace StargateAPI.Specs.Business.Queries;
+
+public sealed class GetPeopleHandlerSpecs : IDisposable
+{
+    private readonly TestDatabase database = new();
+
+    [Fact]
+    public async Task Returns_an_empty_list_when_there_are_no_people()
+    {
+        GetPeopleResult result = await Handle();
+
+        Assert.Empty(result.People);
+        Assert.True(result.Success);
+    }
+
+    [Fact]
+    public async Task Returns_astronauts_with_their_current_details_and_other_people_without()
+    {
+        database.AddPerson("Sally Ride");
+        database.AddPerson("Jane Civilian");
+        await new AstronautCareer(database, "Sally Ride")
+            .AddDuty("Mission Specialist", "LT", new DateTime(1983, 6, 18));
+
+        GetPeopleResult result = await Handle();
+
+        Assert.Equal(2, result.People.Count);
+
+        PersonAstronaut astronaut = result.People.Single(person => person.Name == "Sally Ride");
+        Assert.Equal("Mission Specialist", astronaut.CurrentDutyTitle);
+        Assert.Equal("LT", astronaut.CurrentRank);
+        Assert.Equal(new DateTime(1983, 6, 18), astronaut.CareerStartDate);
+
+        PersonAstronaut civilian = result.People.Single(person => person.Name == "Jane Civilian");
+        Assert.Null(civilian.CareerStartDate);
+    }
+
+    private async Task<GetPeopleResult> Handle()
+    {
+        using StargateContext context = database.CreateContext();
+        return await new GetPeopleHandler(context).Handle(new GetPeople(), CancellationToken.None);
+    }
+
+    public void Dispose()
+    {
+        database.Dispose();
+    }
+}
