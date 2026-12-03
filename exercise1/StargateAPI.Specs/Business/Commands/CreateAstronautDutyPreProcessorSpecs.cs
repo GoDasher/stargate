@@ -38,10 +38,8 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Accepts_the_same_title_and_start_date_for_a_different_person()
     {
-        // Bug: the duplicate check matches on title and start date only, ignoring PersonId.
         database.AddPerson("Sally Ride");
         database.AddPerson("Guion Bluford");
         await AddDuty(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 8, 30)));
