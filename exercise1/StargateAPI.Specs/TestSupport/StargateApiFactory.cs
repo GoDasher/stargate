@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -30,6 +31,9 @@ public sealed class StargateApiFactory : WebApplicationFactory<PersonController>
 
         builder.ConfigureTestServices(services =>
         {
+            // AddDbContext keeps the app's configuration (its SQLite file and Development seeding)
+            // as a separate service, so remove both it and the built options.
+            services.RemoveAll<IDbContextOptionsConfiguration<StargateContext>>();
             services.RemoveAll<DbContextOptions<StargateContext>>();
             services.AddDbContext<StargateContext>(options => options.UseSqlite(connection));
         });

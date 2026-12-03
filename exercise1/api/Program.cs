@@ -11,7 +11,16 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<StargateContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("StarbaseApiDatabase")));
+{
+    options.UseSqlite(builder.Configuration.GetConnectionString("StarbaseApiDatabase"));
+
+    // EF Core seeds whenever migrations are applied, so keep sample data out of other environments.
+    if (builder.Environment.IsDevelopment())
+    {
+        options.UseSeeding(StargateSeeder.Seed);
+        options.UseAsyncSeeding(StargateSeeder.SeedAsync);
+    }
+});
 
 builder.Services.AddMediatR(cfg =>
 {
