@@ -51,11 +51,9 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Rejects_a_repeated_duty_when_the_start_date_includes_a_time_of_day()
     {
-        // Bug: the handler stores DutyStartDate.Date, but the check compares the full DateTime,
-        // so a request with a time of day never matches the stored duty.
+        // The handler stores only the date, so the check must ignore the request's time of day.
         database.AddPerson("Sally Ride");
         await AddDuty(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18, 11, 33, 0)));
 
