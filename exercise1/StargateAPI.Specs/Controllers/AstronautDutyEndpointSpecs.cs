@@ -47,6 +47,25 @@ public sealed class AstronautDutyEndpointSpecs : IDisposable
     }
 
     [Fact]
+    public async Task Returns_the_person_without_duties_or_details_when_they_have_never_been_an_astronaut()
+    {
+        await client.PostAsJsonAsync("/Person", "Jane Civilian");
+
+        HttpResponseMessage response = await client.GetAsync("/AstronautDuty/Jane Civilian");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        GetAstronautDutiesByNameResult? body = await response.Content.ReadFromJsonAsync<GetAstronautDutiesByNameResult>();
+        Assert.NotNull(body);
+        Assert.True(body.Success);
+        Assert.Equal("Jane Civilian", body.Person.Name);
+        Assert.Empty(body.Person.CurrentRank);
+        Assert.Empty(body.Person.CurrentDutyTitle);
+        Assert.Null(body.Person.CareerStartDate);
+        Assert.Null(body.Person.CareerEndDate);
+        Assert.Empty(body.AstronautDuties);
+    }
+
+    [Fact]
     [Trait("Category", TestCategories.KnownBug)]
     public async Task Rejects_a_duty_for_an_unknown_person_with_a_json_bad_request_response()
     {
