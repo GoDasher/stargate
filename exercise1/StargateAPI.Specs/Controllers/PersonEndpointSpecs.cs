@@ -54,13 +54,8 @@ public sealed class PersonEndpointSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Rejects_a_duplicate_name_as_a_bad_request()
     {
-        // Bug: rule 1 says a person is uniquely identified by name. CreatePersonPreProcessor
-        // has the right check, but Program.cs only registers CreateAstronautDutyPreProcessor and
-        // MediatR's assembly scan doesn't pick up pre-processors, so the check never runs and
-        // the duplicate is stored with 200 OK.
         await client.PostAsJsonAsync("/Person", "Sally Ride");
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/Person", "Sally Ride");
