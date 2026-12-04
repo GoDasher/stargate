@@ -66,6 +66,17 @@ public sealed class AstronautDutyEndpointSpecs : IDisposable
     }
 
     [Fact]
+    public async Task Responds_not_found_for_the_duty_history_of_an_unknown_name()
+    {
+        HttpResponseMessage response = await client.GetAsync("/AstronautDuty/Nobody");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
+        Assert.False(body?.Success);
+        Assert.Equal("Person not found", body?.Message);
+    }
+
+    [Fact]
     public async Task Rejects_a_duty_for_an_unknown_person_with_a_json_bad_request_response()
     {
         HttpResponseMessage response = await client.PostAsJsonAsync(

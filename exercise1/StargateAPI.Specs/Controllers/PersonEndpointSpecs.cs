@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using StargateAPI.Business.Queries;
+using StargateAPI.Controllers;
 using StargateAPI.Specs.TestSupport;
 
 namespace StargateAPI.Specs.Controllers;
@@ -42,14 +43,24 @@ public sealed class PersonEndpointSpecs : IDisposable
     }
 
     [Fact]
+    public async Task Responds_not_found_for_an_unknown_name()
+    {
+        HttpResponseMessage response = await client.GetAsync("/Person/Nobody");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
+        Assert.False(body?.Success);
+        Assert.Equal("Person not found", body?.Message);
+    }
+
+    [Fact]
     [Trait("Category", TestCategories.KnownBug)]
     public async Task Rejects_a_duplicate_name_as_a_bad_request()
     {
         // Bug: rule 1 says a person is uniquely identified by name. CreatePersonPreProcessor
         // has the right check, but Program.cs only registers CreateAstronautDutyPreProcessor and
         // MediatR's assembly scan doesn't pick up pre-processors, so the check never runs and
-        // the duplicate is stored with 200 OK. (Even when run, the controller's catch would turn
-        // its exception into a 500.)
+        // the duplicate is stored with 200 OK.
         await client.PostAsJsonAsync("/Person", "Sally Ride");
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/Person", "Sally Ride");
