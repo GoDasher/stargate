@@ -49,11 +49,8 @@ public sealed class GetAstronautDutiesByNameHandlerSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Reports_not_found_for_an_unknown_name()
     {
-        // Bug: when no person matches, the handler dereferences a null person and throws
-        // NullReferenceException instead of reporting that the person wasn't found.
         GetAstronautDutiesByNameResult result = await Handle("Nobody");
 
         Assert.False(result.Success);

@@ -1,4 +1,5 @@
 using Dapper;
+using System.Net;
 using MediatR;
 using StargateAPI.Business.Data;
 using StargateAPI.Business.Dtos;
@@ -28,6 +29,14 @@ namespace StargateAPI.Business.Queries
             var query = "SELECT a.Id as PersonId, a.Name, b.CurrentRank, b.CurrentDutyTitle, b.CareerStartDate, b.CareerEndDate FROM [Person] a LEFT JOIN [AstronautDetail] b on b.PersonId = a.Id WHERE a.Name = @Name";
 
             var person = await _context.Connection.QueryFirstOrDefaultAsync<PersonAstronaut>(query, new { request.Name });
+
+            if (person is null)
+            {
+                result.Success = false;
+                result.Message = "Person not found";
+                result.ResponseCode = (int)HttpStatusCode.NotFound;
+                return result;
+            }
 
             result.Person = person;
 
