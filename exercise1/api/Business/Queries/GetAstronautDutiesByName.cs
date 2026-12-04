@@ -1,6 +1,6 @@
 using Dapper;
-using System.Net;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using StargateAPI.Business.Data;
 using StargateAPI.Business.Dtos;
 using StargateAPI.Controllers;
@@ -32,10 +32,7 @@ namespace StargateAPI.Business.Queries
 
             if (person is null)
             {
-                result.Success = false;
-                result.Message = "Person not found";
-                result.ResponseCode = (int)HttpStatusCode.NotFound;
-                return result;
+                throw new BadHttpRequestException("Person not found", StatusCodes.Status404NotFound);
             }
 
             result.Person = person;

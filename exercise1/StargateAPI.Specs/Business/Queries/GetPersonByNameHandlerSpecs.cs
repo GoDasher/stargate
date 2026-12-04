@@ -1,4 +1,4 @@
-using System.Net;
+using Microsoft.AspNetCore.Http;
 using StargateAPI.Business.Commands;
 using StargateAPI.Business.Data;
 using StargateAPI.Business.Queries;
@@ -28,11 +28,10 @@ public sealed class GetPersonByNameHandlerSpecs : IDisposable
     {
         database.AddPerson("Sally Ride");
 
-        GetPersonByNameResult result = await Handle("Nobody");
+        BadHttpRequestException exception =
+            await Assert.ThrowsAsync<BadHttpRequestException>(() => Handle("Nobody"));
 
-        Assert.Null(result.Person);
-        Assert.False(result.Success);
-        Assert.Equal((int)HttpStatusCode.NotFound, result.ResponseCode);
+        Assert.Equal(StatusCodes.Status404NotFound, exception.StatusCode);
     }
 
     [Fact]
@@ -52,9 +51,10 @@ public sealed class GetPersonByNameHandlerSpecs : IDisposable
         // "OR 1=1" and comment out the rest, matching every row and returning someone else's record.
         database.AddPerson("Sally Ride");
 
-        GetPersonByNameResult result = await Handle("x' OR 1=1 --");
+        BadHttpRequestException exception =
+            await Assert.ThrowsAsync<BadHttpRequestException>(() => Handle("x' OR 1=1 --"));
 
-        Assert.Null(result.Person);
+        Assert.Equal(StatusCodes.Status404NotFound, exception.StatusCode);
     }
 
     private async Task<GetPersonByNameResult> Handle(string name)

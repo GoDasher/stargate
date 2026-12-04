@@ -1,4 +1,4 @@
-using System.Net;
+using Microsoft.AspNetCore.Http;
 using StargateAPI.Business.Commands;
 using StargateAPI.Business.Data;
 using StargateAPI.Business.Queries;
@@ -51,10 +51,10 @@ public sealed class GetAstronautDutiesByNameHandlerSpecs : IDisposable
     [Fact]
     public async Task Reports_not_found_for_an_unknown_name()
     {
-        GetAstronautDutiesByNameResult result = await Handle("Nobody");
+        BadHttpRequestException exception =
+            await Assert.ThrowsAsync<BadHttpRequestException>(() => Handle("Nobody"));
 
-        Assert.False(result.Success);
-        Assert.Equal((int)HttpStatusCode.NotFound, result.ResponseCode);
+        Assert.Equal(StatusCodes.Status404NotFound, exception.StatusCode);
     }
 
     private async Task<GetAstronautDutiesByNameResult> Handle(string name)
