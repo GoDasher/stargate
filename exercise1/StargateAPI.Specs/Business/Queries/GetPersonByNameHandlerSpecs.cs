@@ -24,11 +24,8 @@ public sealed class GetPersonByNameHandlerSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Reports_not_found_for_an_unknown_name()
     {
-        // Bug: an unknown name returns a successful 200 response with a null person,
-        // instead of reporting that the person wasn't found.
         database.AddPerson("Sally Ride");
 
         GetPersonByNameResult result = await Handle("Nobody");
