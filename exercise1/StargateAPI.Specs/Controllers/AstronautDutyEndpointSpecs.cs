@@ -32,11 +32,8 @@ public sealed class AstronautDutyEndpointSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Returns_the_duty_history_for_a_person()
     {
-        // Bug: GET /AstronautDuty/{name} sends GetPersonByName instead of GetAstronautDutiesByName,
-        // so the response never contains any duties.
         await client.PostAsJsonAsync("/Person", "Sally Ride");
         await client.PostAsJsonAsync("/AstronautDuty", Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18)));
         await client.PostAsJsonAsync("/AstronautDuty", Duty("Sally Ride", "Flight Engineer", new DateTime(1984, 10, 5)));
