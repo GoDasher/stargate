@@ -66,13 +66,8 @@ public sealed class AstronautDutyEndpointSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Rejects_a_duty_for_an_unknown_person_with_a_json_bad_request_response()
     {
-        // Bug: the pre-processor throws BadHttpRequestException and this action, unlike the
-        // others, has no try/catch. The exception escapes the controller. The status is 400,
-        // but the body is a plain-text stack trace instead of the JSON BaseResponse that every
-        // other endpoint returns, and in Development it exposes internal file paths.
         HttpResponseMessage response = await client.PostAsJsonAsync(
             "/AstronautDuty", Duty("Nobody", "Mission Specialist", new DateTime(1983, 6, 18)));
 
