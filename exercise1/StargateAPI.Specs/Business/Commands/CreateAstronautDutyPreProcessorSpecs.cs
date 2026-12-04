@@ -62,12 +62,9 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Rejects_a_duty_that_starts_on_the_same_day_as_the_current_duty()
     {
-        // Bug: only an exact repeat (same title and start date) is rejected. A different duty on
-        // the same day is accepted, and the handler then ends the current duty the day before
-        // its own start date (rule 5 can only hold if the new duty starts later).
+        // The handler would end the current duty the day before it started (rule 5).
         database.AddPerson("Sally Ride");
         await AddDuty(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18)));
 
@@ -76,12 +73,10 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Rejects_a_duty_that_starts_before_the_current_duty()
     {
-        // Bug: a backdated duty is accepted. The handler then ends the current duty before it
-        // started and leaves the backdated duty open, so the person has two current duties
-        // (rules 3 and 4).
+        // The handler would end the current duty before it started and leave the backdated duty
+        // open, giving the person two current duties (rules 3 and 4).
         database.AddPerson("Sally Ride");
         await AddDuty(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18)));
 

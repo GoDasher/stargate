@@ -38,6 +38,15 @@ namespace StargateAPI.Business.Commands
 
             if (verifyNoPreviousDuty is not null) throw new BadHttpRequestException("Bad Request");
 
+            // The handler ends the current duty the day before the new one starts, so the new duty
+            // must start after the current one or the current duty would end before it began.
+            var currentDuty = _context.AstronautDuties.AsNoTracking()
+                .Where(z => z.PersonId == person.Id)
+                .OrderByDescending(z => z.DutyStartDate)
+                .FirstOrDefault();
+
+            if (currentDuty is not null && request.DutyStartDate.Date <= currentDuty.DutyStartDate) throw new BadHttpRequestException("Bad Request");
+
             return Task.CompletedTask;
         }
     }
