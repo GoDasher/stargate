@@ -32,6 +32,20 @@ public sealed class CreatePersonPreProcessorSpecs : IDisposable
             () => preProcessor.Process(new CreatePerson { Name = "Sally Ride" }, CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Rejects_a_blank_name(string name)
+    {
+        using StargateContext context = database.CreateContext();
+        var preProcessor = new CreatePersonPreProcessor(context);
+
+        BadHttpRequestException exception = await Assert.ThrowsAsync<BadHttpRequestException>(
+            () => preProcessor.Process(new CreatePerson { Name = name }, CancellationToken.None));
+
+        Assert.Equal(StatusCodes.Status400BadRequest, exception.StatusCode);
+    }
+
     public void Dispose()
     {
         database.Dispose();

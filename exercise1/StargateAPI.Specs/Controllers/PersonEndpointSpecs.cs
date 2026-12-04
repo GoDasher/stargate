@@ -64,10 +64,8 @@ public sealed class PersonEndpointSpecs : IDisposable
     }
 
     [Fact]
-    [Trait("Category", TestCategories.KnownBug)]
     public async Task Rejects_a_blank_name_as_a_bad_request()
     {
-        // Bug: no defensive checks on input, so a person with an empty name is stored.
         HttpResponseMessage response = await client.PostAsJsonAsync("/Person", "  ");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
