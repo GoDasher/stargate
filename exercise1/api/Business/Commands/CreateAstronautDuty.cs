@@ -28,26 +28,24 @@ namespace StargateAPI.Business.Commands
             _context = context;
         }
 
-        public Task Process(CreateAstronautDuty request, CancellationToken cancellationToken)
+        public async Task Process(CreateAstronautDuty request, CancellationToken cancellationToken)
         {
-            var person = _context.People.AsNoTracking().FirstOrDefault(z => z.Name == request.Name);
+            var person = await _context.People.AsNoTracking().FirstOrDefaultAsync(z => z.Name == request.Name, cancellationToken);
 
             if (person is null) throw new BadHttpRequestException("Person not found", StatusCodes.Status404NotFound);
 
-            var verifyNoPreviousDuty = _context.AstronautDuties.FirstOrDefault(z => z.PersonId == person.Id && z.DutyTitle == request.DutyTitle && z.DutyStartDate == request.DutyStartDate.Date);
+            var verifyNoPreviousDuty = await _context.AstronautDuties.FirstOrDefaultAsync(z => z.PersonId == person.Id && z.DutyTitle == request.DutyTitle && z.DutyStartDate == request.DutyStartDate.Date, cancellationToken);
 
             if (verifyNoPreviousDuty is not null) throw new BadHttpRequestException($"{request.Name} already has a {request.DutyTitle} duty starting on {request.DutyStartDate:yyyy-MM-dd}");
 
             // The handler ends the current duty the day before the new one starts, so the new duty
             // must start after the current one or the current duty would end before it began.
-            var currentDuty = _context.AstronautDuties.AsNoTracking()
+            var currentDuty = await _context.AstronautDuties.AsNoTracking()
                 .Where(z => z.PersonId == person.Id)
                 .OrderByDescending(z => z.DutyStartDate)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (currentDuty is not null && request.DutyStartDate.Date <= currentDuty.DutyStartDate) throw new BadHttpRequestException($"A new duty must start after {request.Name}'s current duty, which started on {currentDuty.DutyStartDate:yyyy-MM-dd}");
-
-            return Task.CompletedTask;
         }
     }
 

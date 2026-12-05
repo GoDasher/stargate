@@ -46,6 +46,17 @@ public sealed class CreatePersonPreProcessorSpecs : IDisposable
         Assert.Equal(StatusCodes.Status400BadRequest, exception.StatusCode);
     }
 
+    [Fact]
+    public async Task Stops_before_checking_the_name_when_the_request_is_cancelled()
+    {
+        database.AddPerson("Sally Ride");
+        using StargateContext context = database.CreateContext();
+        var preProcessor = new CreatePersonPreProcessor(context);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => preProcessor.Process(new CreatePerson { Name = "Sally Ride" }, new CancellationToken(canceled: true)));
+    }
+
     public void Dispose()
     {
         database.Dispose();

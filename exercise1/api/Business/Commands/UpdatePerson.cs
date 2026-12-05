@@ -20,19 +20,17 @@ namespace StargateAPI.Business.Commands
         {
             _context = context;
         }
-        public Task Process(UpdatePerson request, CancellationToken cancellationToken)
+        public async Task Process(UpdatePerson request, CancellationToken cancellationToken)
         {
-            var person = _context.People.AsNoTracking().FirstOrDefault(z => z.Name == request.Name);
+            var person = await _context.People.AsNoTracking().FirstOrDefaultAsync(z => z.Name == request.Name, cancellationToken);
 
             if (person is null) throw new BadHttpRequestException("Person not found", StatusCodes.Status404NotFound);
 
             if (string.IsNullOrWhiteSpace(request.NewName)) throw new BadHttpRequestException("Name is required");
 
-            var personWithNewName = _context.People.AsNoTracking().FirstOrDefault(z => z.Name == request.NewName && z.Id != person.Id);
+            var personWithNewName = await _context.People.AsNoTracking().FirstOrDefaultAsync(z => z.Name == request.NewName && z.Id != person.Id, cancellationToken);
 
             if (personWithNewName is not null) throw new BadHttpRequestException($"A person named {request.NewName} already exists");
-
-            return Task.CompletedTask;
         }
     }
 
