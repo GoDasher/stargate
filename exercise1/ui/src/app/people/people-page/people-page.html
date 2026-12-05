@@ -14,10 +14,13 @@
     </thead>
     <tbody>
       @for (person of people.value().people; track person.personId) {
-        <tr>
-          <td>
-            <a [routerLink]="['/people', person.name]">{{ person.name }}</a>
-          </td>
+        <tr
+          tabindex="0"
+          (click)="openPerson(person.name)"
+          (keydown.enter)="openPerson(person.name)"
+          (keydown.space)="$event.preventDefault(); openPerson(person.name)"
+        >
+          <td>{{ person.name }}</td>
           <td>{{ person.currentRank || '—' }}</td>
           <td>{{ person.currentDutyTitle || '—' }}</td>
           <td>{{ person.careerStartDate ? (person.careerStartDate | date: 'longDate') : '—' }}</td>

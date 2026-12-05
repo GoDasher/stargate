@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { PeoplePage } from './people-page';
@@ -72,10 +72,15 @@ describe('PeoplePage', () => {
     );
   }
 
-  function nameLink(name: string): HTMLAnchorElement | undefined {
-    return Array.from(page.querySelectorAll<HTMLAnchorElement>('tbody a')).find(
-      (link) => link.textContent?.trim() === name,
-    );
+  function row(name: string): HTMLTableRowElement {
+    return Array.from(page.querySelectorAll<HTMLTableRowElement>('tbody tr')).find(
+      (tableRow) => tableRow.cells[0].textContent?.trim() === name,
+    )!;
+  }
+
+  async function expectUrl(url: string) {
+    const router = TestBed.inject(Router);
+    await vi.waitFor(() => expect(router.url).toBe(url));
   }
 
   it('is the landing page', async () => {
@@ -103,20 +108,48 @@ describe('PeoplePage', () => {
     ]);
   });
 
-  it("links each name to that person's astronaut duties page", async () => {
+  it("opens a person's astronaut duties page when their row is clicked", async () => {
     await showPeople(people);
 
-    expect(nameLink('Sally Ride')?.getAttribute('href')).toBe('/people/Sally%20Ride');
-    expect(nameLink('John Doe')?.getAttribute('href')).toBe('/people/John%20Doe');
+    row('Sally Ride').cells[2].click();
+
+    await expectUrl('/people/Sally%20Ride');
   });
 
-  it('keeps a slash in a name inside the link', async () => {
+  it('keeps a slash in a name inside one URL segment', async () => {
     await showPeople({
       ...people,
       people: [{ ...people.people[0], name: 'Sally / Ride' }],
     });
 
-    expect(nameLink('Sally / Ride')?.getAttribute('href')).toBe('/people/Sally%20%2F%20Ride');
+    row('Sally / Ride').click();
+
+    await expectUrl('/people/Sally%20%2F%20Ride');
+  });
+
+  it('lets keyboard users focus a row and open it with Enter', async () => {
+    await showPeople(people);
+
+    expect(row('John Doe').tabIndex).toBe(0);
+    row('John Doe').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+    await expectUrl('/people/John%20Doe');
+  });
+
+  it('opens a row with Space without scrolling the page', async () => {
+    await showPeople(people);
+
+    const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    row('Kenji Watanabe').dispatchEvent(space);
+
+    expect(space.defaultPrevented).toBe(true);
+    await expectUrl('/people/Kenji%20Watanabe');
+  });
+
+  it('has no links in the table, because the rows open the person', async () => {
+    await showPeople(people);
+
+    expect(page.querySelectorAll('table a')).toHaveLength(0);
   });
 
   it('uses column header cells so screen readers announce them', async () => {
