@@ -1,5 +1,13 @@
 <header>
   <h1>Stargate</h1>
+  <button
+    type="button"
+    class="theme-toggle"
+    [attr.aria-pressed]="darkMode()"
+    (click)="toggleTheme()"
+  >
+    Dark mode
+  </button>
 </header>
 
 <main>

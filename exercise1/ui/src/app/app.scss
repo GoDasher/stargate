@@ -1,4 +1,8 @@
 header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
   background-color: var(--color-header);
   color: var(--color-on-header);
   padding: var(--space-4) var(--space-6);
@@ -9,6 +13,35 @@ header {
   h1 {
     font-size: 1.5rem;
     letter-spacing: 0.02em;
+  }
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-color: var(--color-on-header);
+  background-color: transparent;
+  color: var(--color-on-header);
+
+  &:hover {
+    background-color: rgb(255 255 255 / 0.12);
+  }
+
+  // Decorative icons; the empty alternative text keeps them out of the button's name.
+  &::before {
+    content: '☀' / '';
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--color-on-header);
+    color: var(--color-header);
+
+    &::before {
+      content: '☾' / '';
+    }
   }
 }
 
