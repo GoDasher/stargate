@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 using StargateAPI.Business.Commands;
 using StargateAPI.Business.Data;
 using StargateAPI.ExceptionHandling;
@@ -32,6 +33,12 @@ builder.Services.AddMediatR(cfg =>
 });
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// Replaces the default logging, so every ILogger<T> writes through Serilog. Sinks and minimum
+// levels come from the "Serilog" section of appsettings.json.
+builder.Services.AddSerilog((services, configuration) => configuration
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services));
 
 var app = builder.Build();
 
