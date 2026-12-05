@@ -26,6 +26,19 @@ public sealed class CreatePersonHandlerSpecs : IDisposable
         Assert.True(result.Success);
     }
 
+    [Fact]
+    public async Task Stops_without_storing_the_person_when_the_request_is_cancelled()
+    {
+        using (StargateContext context = database.CreateContext())
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new CreatePersonHandler(context)
+                .Handle(new CreatePerson { Name = "Sally Ride" }, new CancellationToken(canceled: true)));
+        }
+
+        using StargateContext verification = database.CreateContext();
+        Assert.False(await verification.People.AnyAsync());
+    }
+
     public void Dispose()
     {
         database.Dispose();

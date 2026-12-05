@@ -64,11 +64,11 @@ namespace StargateAPI.Business.Commands
 
             var query = "SELECT * FROM [Person] WHERE Name = @Name";
 
-            var person = await _context.Connection.QueryFirstOrDefaultAsync<Person>(query, new { request.Name });
+            var person = await _context.Connection.QueryFirstOrDefaultAsync<Person>(new CommandDefinition(query, new { request.Name }, cancellationToken: cancellationToken));
 
             query = "SELECT * FROM [AstronautDetail] WHERE PersonId = @PersonId";
 
-            var astronautDetail = await _context.Connection.QueryFirstOrDefaultAsync<AstronautDetail>(query, new { PersonId = person.Id });
+            var astronautDetail = await _context.Connection.QueryFirstOrDefaultAsync<AstronautDetail>(new CommandDefinition(query, new { PersonId = person.Id }, cancellationToken: cancellationToken));
 
             if (astronautDetail == null)
             {
@@ -82,7 +82,7 @@ namespace StargateAPI.Business.Commands
                     astronautDetail.CareerEndDate = request.DutyStartDate.Date;
                 }
 
-                await _context.AstronautDetails.AddAsync(astronautDetail);
+                await _context.AstronautDetails.AddAsync(astronautDetail, cancellationToken);
 
             }
             else
@@ -98,7 +98,7 @@ namespace StargateAPI.Business.Commands
 
             query = "SELECT * FROM [AstronautDuty] WHERE PersonId = @PersonId Order By DutyStartDate Desc";
 
-            var astronautDuty = await _context.Connection.QueryFirstOrDefaultAsync<AstronautDuty>(query, new { PersonId = person.Id });
+            var astronautDuty = await _context.Connection.QueryFirstOrDefaultAsync<AstronautDuty>(new CommandDefinition(query, new { PersonId = person.Id }, cancellationToken: cancellationToken));
 
             if (astronautDuty != null)
             {
@@ -115,9 +115,9 @@ namespace StargateAPI.Business.Commands
                 DutyEndDate = null
             };
 
-            await _context.AstronautDuties.AddAsync(newAstronautDuty);
+            await _context.AstronautDuties.AddAsync(newAstronautDuty, cancellationToken);
 
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
 
             return new CreateAstronautDutyResult()
             {

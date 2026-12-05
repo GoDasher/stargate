@@ -43,10 +43,23 @@ public sealed class UpdatePersonHandlerSpecs : IDisposable
         Assert.Equal(new[] { "Mission Specialist" }, career.AstronautDuties.Select(duty => duty.DutyTitle));
     }
 
-    private async Task<UpdatePersonResult> Handle(UpdatePerson request)
+    [Fact]
+    public async Task Stops_without_renaming_when_the_request_is_cancelled()
+    {
+        database.AddPerson("Sally Ride");
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Handle(
+            new UpdatePerson { Name = "Sally Ride", NewName = "Sally K. Ride" }, new CancellationToken(canceled: true)));
+
+        using StargateContext verification = database.CreateContext();
+        Person stored = await verification.People.AsNoTracking().SingleAsync();
+        Assert.Equal("Sally Ride", stored.Name);
+    }
+
+    private async Task<UpdatePersonResult> Handle(UpdatePerson request, CancellationToken cancellationToken = default)
     {
         using StargateContext context = database.CreateContext();
-        return await new UpdatePersonHandler(context).Handle(request, CancellationToken.None);
+        return await new UpdatePersonHandler(context).Handle(request, cancellationToken);
     }
 
     private async Task AddDuty(CreateAstronautDuty request)

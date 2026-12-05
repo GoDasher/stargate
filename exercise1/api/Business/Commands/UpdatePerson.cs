@@ -46,11 +46,11 @@ namespace StargateAPI.Business.Commands
         }
         public async Task<UpdatePersonResult> Handle(UpdatePerson request, CancellationToken cancellationToken)
         {
-            var person = await _context.People.FirstAsync(z => z.Name == request.Name);
+            var person = await _context.People.FirstAsync(z => z.Name == request.Name, cancellationToken);
 
             person.Name = request.NewName;
 
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
 
             return new UpdatePersonResult()
             {
