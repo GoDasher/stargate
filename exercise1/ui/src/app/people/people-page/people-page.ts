@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormField, form } from '@angular/forms/signals';
 import { Router } from '@angular/router';
+import { apiErrorMessage } from '../../shared/api-error-message';
 import { PersonApi } from '../person-api';
 
 @Component({
@@ -22,7 +23,7 @@ export class PeoplePage {
   private readonly filterModel = signal({ name: '', rank: '', dutyTitle: '' });
   protected readonly filters = form(this.filterModel);
 
-  private readonly allPeople = computed(() =>
+  protected readonly allPeople = computed(() =>
     this.people.hasValue() ? this.people.value().people : [],
   );
 
@@ -44,6 +45,11 @@ export class PeoplePage {
         (rank === '' || person.currentRank === rank) &&
         (dutyTitle === '' || person.currentDutyTitle === dutyTitle),
     );
+  });
+
+  protected readonly errorMessage = computed(() => {
+    const error = this.people.error();
+    return error ? apiErrorMessage(error) : '';
   });
 
   protected openPerson(name: string) {

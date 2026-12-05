@@ -196,6 +196,78 @@ describe('PeoplePage', () => {
     });
   });
 
+  describe('loading and errors', () => {
+    function startLoading() {
+      fixture = TestBed.createComponent(PeoplePage);
+      page = fixture.nativeElement as HTMLElement;
+      TestBed.tick();
+    }
+
+    async function settle() {
+      await fixture.whenStable();
+    }
+
+    it('says it is loading while the request is running', async () => {
+      startLoading();
+
+      expect(page.querySelector('[role="status"]')?.textContent?.trim()).toBe('Loading people…');
+
+      http.expectOne('/api/Person').flush(people);
+      await settle();
+      expect(page.querySelector('[role="status"]')).toBeNull();
+    });
+
+    it("shows the API's error message", async () => {
+      startLoading();
+
+      http
+        .expectOne('/api/Person')
+        .flush(
+          { success: false, message: 'An unexpected error occurred', responseCode: 500 },
+          { status: 500, statusText: 'Internal Server Error' },
+        );
+      await settle();
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain(
+        'An unexpected error occurred',
+      );
+      expect(page.querySelector('table')).toBeNull();
+    });
+
+    it('says the API could not be reached when there is no response', async () => {
+      startLoading();
+
+      http.expectOne('/api/Person').error(new ProgressEvent('error'));
+      await settle();
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain(
+        "Couldn't reach the Stargate API.",
+      );
+    });
+
+    it('loads again when Try again is pressed', async () => {
+      startLoading();
+      http.expectOne('/api/Person').error(new ProgressEvent('error'));
+      await settle();
+
+      page.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+      TestBed.tick();
+      http.expectOne('/api/Person').flush(people);
+      await settle();
+
+      expect(page.querySelector('[role="alert"]')).toBeNull();
+      expect(shownNames()).toEqual(['Sally Ride', 'Kenji Watanabe', 'John Doe']);
+    });
+
+    it('says there are no people yet when the list is empty', async () => {
+      await showPeople({ ...people, people: [] });
+
+      expect(page.textContent).toContain('No people yet.');
+      expect(page.textContent).not.toContain('No people match your filters.');
+      expect(page.querySelector('table')).toBeNull();
+    });
+  });
+
   describe('name search', () => {
     const doePeople: PeopleResponse = {
       ...people,
