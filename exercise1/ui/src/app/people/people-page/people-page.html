@@ -1,21 +1,27 @@
-<label for="name-search">Search by name</label>
-<input id="name-search" type="search" autocomplete="off" [formField]="filters.name" />
-
-<label for="rank-filter">Rank</label>
-<select id="rank-filter" [formField]="filters.rank">
-  <option value="">All ranks</option>
-  @for (rank of ranks(); track rank) {
-    <option [value]="rank">{{ rank }}</option>
-  }
-</select>
-
-<label for="duty-title-filter">Duty title</label>
-<select id="duty-title-filter" [formField]="filters.dutyTitle">
-  <option value="">All duty titles</option>
-  @for (dutyTitle of dutyTitles(); track dutyTitle) {
-    <option [value]="dutyTitle">{{ dutyTitle }}</option>
-  }
-</select>
+<div class="filters">
+  <div class="field">
+    <label for="name-search">Search by name</label>
+    <input id="name-search" type="search" autocomplete="off" [formField]="filters.name" />
+  </div>
+  <div class="field">
+    <label for="rank-filter">Rank</label>
+    <select id="rank-filter" [formField]="filters.rank">
+      <option value="">All ranks</option>
+      @for (rank of ranks(); track rank) {
+        <option [value]="rank">{{ rank }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="duty-title-filter">Duty title</label>
+    <select id="duty-title-filter" [formField]="filters.dutyTitle">
+      <option value="">All duty titles</option>
+      @for (dutyTitle of dutyTitles(); track dutyTitle) {
+        <option [value]="dutyTitle">{{ dutyTitle }}</option>
+      }
+    </select>
+  </div>
+</div>
 
 @if (people.isLoading()) {
   <p role="status">Loading people…</p>
@@ -25,9 +31,9 @@
     <button type="button" (click)="people.reload()">Try again</button>
   </div>
 } @else if (allPeople().length === 0) {
-  <p>No people yet.</p>
+  <p class="empty">No people yet.</p>
 } @else if (filteredPeople().length === 0) {
-  <p>No people match your filters.</p>
+  <p class="empty">No people match your filters.</p>
 } @else {
   <table>
     <caption>

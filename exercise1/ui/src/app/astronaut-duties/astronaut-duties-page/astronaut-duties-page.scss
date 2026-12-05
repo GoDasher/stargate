@@ -1,0 +1,77 @@
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  // Decorative arrow; the empty alternative text keeps it out of the accessible name.
+  &::before {
+    content: '←' / '';
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+section {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+
+.person-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+
+  h2 {
+    font-size: 2rem;
+  }
+}
+
+.badge {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: 999px;
+  background-color: var(--color-row-hover);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+
+  div {
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow);
+  }
+
+  dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: var(--space-1) 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}

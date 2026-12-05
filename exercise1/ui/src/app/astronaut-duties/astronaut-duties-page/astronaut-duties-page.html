@@ -1,4 +1,4 @@
-<a routerLink="/">Back to people</a>
+<a class="back-link" routerLink="/">Back to people</a>
 
 @if (duties.isLoading()) {
   <p role="status">Loading {{ name() }}…</p>
@@ -10,23 +10,36 @@
 } @else if (duties.hasValue()) {
   @let person = duties.value().person;
   <section aria-labelledby="person-name">
-    <h2 id="person-name">{{ person.name }}</h2>
+    <div class="person-heading">
+      <h2 id="person-name">{{ person.name }}</h2>
+      @if (person.careerEndDate) {
+        <span class="badge">Retired</span>
+      }
+    </div>
 
     @if (person.careerStartDate) {
-      <dl>
-        <dt>Rank</dt>
-        <dd>{{ person.currentRank }}</dd>
-        <dt>Current duty</dt>
-        <dd>{{ person.currentDutyTitle }}</dd>
-        <dt>Career start</dt>
-        <dd>{{ person.careerStartDate | date: 'longDate' }}</dd>
+      <dl class="summary">
+        <div>
+          <dt>Rank</dt>
+          <dd>{{ person.currentRank }}</dd>
+        </div>
+        <div>
+          <dt>Current duty</dt>
+          <dd>{{ person.currentDutyTitle }}</dd>
+        </div>
+        <div>
+          <dt>Career start</dt>
+          <dd>{{ person.careerStartDate | date: 'longDate' }}</dd>
+        </div>
         @if (person.careerEndDate) {
-          <dt>Career end</dt>
-          <dd>{{ person.careerEndDate | date: 'longDate' }}</dd>
+          <div>
+            <dt>Career end</dt>
+            <dd>{{ person.careerEndDate | date: 'longDate' }}</dd>
+          </div>
         }
       </dl>
     } @else {
-      <p>{{ person.name }} has never been an astronaut.</p>
+      <p class="empty">{{ person.name }} has never been an astronaut.</p>
     }
 
     @let history = duties.value().astronautDuties;

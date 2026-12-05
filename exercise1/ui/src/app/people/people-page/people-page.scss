@@ -1,3 +1,22 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.empty {
+  padding: var(--space-8) var(--space-4);
+  border: 1px dashed var(--color-control-border);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
 tbody tr {
   cursor: pointer;
 
@@ -10,4 +29,9 @@ tbody tr {
     outline: 3px solid var(--color-focus);
     outline-offset: -3px;
   }
+}
+
+// The name is what people scan for, so give it more weight.
+td:first-child {
+  font-weight: 600;
 }

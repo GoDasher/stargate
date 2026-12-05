@@ -98,6 +98,14 @@ describe('AstronautDutiesPage', () => {
     await respondWith('Sally Ride', retired);
 
     expect(summaryText()).toContain('Career end August 14, 1987');
+    expect(page.querySelector('section h2 + .badge')?.textContent?.trim()).toBe('Retired');
+  });
+
+  it('shows no Retired badge for an active astronaut', async () => {
+    showPerson('Sally Ride');
+    await respondWith('Sally Ride', sallyRide);
+
+    expect(page.querySelector('.badge')).toBeNull();
   });
 
   it('says so when the person has never been an astronaut', async () => {
