@@ -83,6 +83,72 @@ describe('PeoplePage', () => {
     await vi.waitFor(() => expect(router.url).toBe(url));
   }
 
+  function nameSearch(): HTMLInputElement {
+    const label = Array.from(page.querySelectorAll('label')).find(
+      (element) => element.textContent?.trim() === 'Search by name',
+    );
+    return page.querySelector<HTMLInputElement>(`#${label?.htmlFor}`)!;
+  }
+
+  async function searchByName(text: string) {
+    nameSearch().value = text;
+    nameSearch().dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  function shownNames(): string[] {
+    return Array.from(page.querySelectorAll<HTMLTableRowElement>('tbody tr')).map(
+      (tableRow) => tableRow.cells[0].textContent?.trim() ?? '',
+    );
+  }
+
+  describe('name search', () => {
+    const doePeople: PeopleResponse = {
+      ...people,
+      people: [...people.people, { ...people.people[2], personId: 2, name: 'Jane Doe' }],
+    };
+
+    it('has a labelled search field', async () => {
+      await showPeople(people);
+
+      expect(nameSearch()).not.toBeNull();
+    });
+
+    it('shows only the people whose name contains the search text', async () => {
+      await showPeople(doePeople);
+
+      await searchByName('Doe');
+
+      expect(shownNames()).toEqual(['John Doe', 'Jane Doe']);
+    });
+
+    it('ignores case and spaces around the search text', async () => {
+      await showPeople(doePeople);
+
+      await searchByName('  sally RIDE ');
+
+      expect(shownNames()).toEqual(['Sally Ride']);
+    });
+
+    it('shows everyone again when the search is cleared', async () => {
+      await showPeople(people);
+      await searchByName('Sally');
+
+      await searchByName('');
+
+      expect(shownNames()).toEqual(['Sally Ride', 'Kenji Watanabe', 'John Doe']);
+    });
+
+    it('says so when nobody matches', async () => {
+      await showPeople(people);
+
+      await searchByName('Neil');
+
+      expect(page.querySelector('table')).toBeNull();
+      expect(page.textContent).toContain('No people match your search.');
+    });
+  });
+
   it('is the landing page', async () => {
     const harness = await RouterTestingHarness.create();
     const navigation = harness.navigateByUrl('/');

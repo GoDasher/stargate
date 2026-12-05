@@ -1,4 +1,9 @@
-@if (people.hasValue()) {
+<label for="name-search">Search by name</label>
+<input id="name-search" type="search" autocomplete="off" [formField]="filters.name" />
+
+@if (people.hasValue() && filteredPeople().length === 0) {
+  <p>No people match your search.</p>
+} @else if (people.hasValue()) {
   <table>
     <caption>
       People
@@ -13,7 +18,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (person of people.value().people; track person.personId) {
+      @for (person of filteredPeople(); track person.personId) {
         <tr
           tabindex="0"
           (click)="openPerson(person.name)"
