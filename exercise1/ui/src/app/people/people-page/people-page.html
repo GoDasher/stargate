@@ -4,6 +4,14 @@
     <input id="name-search" type="search" autocomplete="off" [formField]="filters.name" />
   </div>
   <div class="field">
+    <label for="astronaut-filter">Show</label>
+    <select id="astronaut-filter" [formField]="filters.astronaut">
+      <option value="">All people</option>
+      <option value="astronauts">Astronauts</option>
+      <option value="non-astronauts">Non-astronauts</option>
+    </select>
+  </div>
+  <div class="field">
     <label for="rank-filter">Rank</label>
     <select id="rank-filter" [formField]="filters.rank">
       <option value="">All ranks</option>

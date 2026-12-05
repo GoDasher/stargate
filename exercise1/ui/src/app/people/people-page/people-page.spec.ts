@@ -280,6 +280,46 @@ describe('PeoplePage', () => {
     });
   });
 
+  describe('astronaut filter', () => {
+    it('has a labelled Show dropdown with all, astronaut and non-astronaut options', async () => {
+      await showPeople(people);
+
+      expect(optionsOf(dropdown('Show'))).toEqual(['All people', 'Astronauts', 'Non-astronauts']);
+    });
+
+    it('shows everyone by default', async () => {
+      await showPeople(people);
+
+      expect(shownNames()).toEqual(['Sally Ride', 'Kenji Watanabe', 'John Doe']);
+    });
+
+    it('shows only astronauts, including retired ones', async () => {
+      await showPeople(people);
+
+      await choose(dropdown('Show'), 'Astronauts');
+
+      expect(shownNames()).toEqual(['Sally Ride', 'Kenji Watanabe']);
+    });
+
+    it('shows only people who have never been astronauts', async () => {
+      await showPeople(people);
+
+      await choose(dropdown('Show'), 'Non-astronauts');
+
+      expect(shownNames()).toEqual(['John Doe']);
+    });
+
+    it('combines with the other filters', async () => {
+      await showPeople(people);
+
+      await choose(dropdown('Show'), 'Astronauts');
+      await searchByName('doe');
+
+      expect(shownNames()).toEqual([]);
+      expect(page.textContent).toContain('No people match your filters.');
+    });
+  });
+
   describe('name search', () => {
     const doePeople: PeopleResponse = {
       ...people,
