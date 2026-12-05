@@ -2,11 +2,12 @@ tbody tr {
   cursor: pointer;
 
   &:hover {
-    background-color: #f0f4ff;
+    background-color: var(--color-row-hover);
   }
 
+  // Inset, so the outline isn't clipped by the table's rounded corners.
   &:focus-visible {
-    outline: 2px solid #1a56db;
-    outline-offset: -2px;
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
   }
 }

@@ -1,1 +1,181 @@
-/* You can add global styles to this file, and also import other style files */
+// Theme tokens. light-dark() picks the first value in light mode and the second in dark mode,
+// following color-scheme. Every text and control pairing meets WCAG AA contrast in both modes.
+:root {
+  color-scheme: light dark;
+
+  --color-bg: light-dark(#f5f8fc, #0b1220);
+  --color-surface: light-dark(#ffffff, #121b2e);
+  --color-text: light-dark(#0f1b2d, #e6edf7);
+  --color-text-muted: light-dark(#4a5a70, #a3b1c6);
+  --color-border: light-dark(#d6dfeb, #26344d);
+  --color-control-border: light-dark(#6b7a90, #7385a1);
+  --color-primary: light-dark(#1d4ed8, #7ab0ff);
+  --color-primary-hover: light-dark(#1e40af, #a5c8ff);
+  --color-on-primary: light-dark(#ffffff, #0b1220);
+  --color-row-hover: light-dark(#eaf1fe, #1a2741);
+  --color-focus: light-dark(#1d4ed8, #7ab0ff);
+  --color-danger: light-dark(#b42318, #fda29b);
+  --color-danger-bg: light-dark(#fef3f2, #2d1517);
+  --color-header: light-dark(#1e3a8a, #0f1a33);
+  --color-on-header: light-dark(#ffffff, #e6edf7);
+
+  --radius: 0.75rem;
+  --radius-small: 0.5rem;
+  --shadow: 0 1px 2px rgb(15 27 45 / 0.06), 0 4px 16px rgb(15 27 45 / 0.06);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+  margin: 0;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--color-primary-hover);
+  }
+}
+
+// One visible focus style for everything that can take keyboard focus.
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-small);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+button {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+caption {
+  text-align: left;
+  font-size: 1.125rem;
+  font-weight: 600;
+  padding-bottom: var(--space-3);
+}
+
+th,
+td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+[role='alert'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+
+  p {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+[role='status'] {
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

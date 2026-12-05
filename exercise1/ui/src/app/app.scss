@@ -1,0 +1,19 @@
+header {
+  background-color: var(--color-header);
+  color: var(--color-on-header);
+  padding: var(--space-4) var(--space-6);
+
+  // The header is dark in both modes, so its focus ring uses the header's text color.
+  --color-focus: var(--color-on-header);
+
+  h1 {
+    font-size: 1.5rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
