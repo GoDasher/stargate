@@ -62,6 +62,8 @@ public sealed class PersonEndpointSpecs : IDisposable
         HttpResponseMessage response = await client.PostAsJsonAsync("/Person", "Sally Ride");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
+        Assert.Equal("A person named Sally Ride already exists", body?.Message);
     }
 
     [Fact]
@@ -106,6 +108,8 @@ public sealed class PersonEndpointSpecs : IDisposable
         HttpResponseMessage response = await client.PutAsJsonAsync("/Person/Sally Ride", "Guion Bluford");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
+        Assert.Equal("A person named Guion Bluford already exists", body?.Message);
     }
 
     [Fact]

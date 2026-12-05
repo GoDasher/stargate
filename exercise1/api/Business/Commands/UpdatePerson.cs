@@ -30,7 +30,7 @@ namespace StargateAPI.Business.Commands
 
             var personWithNewName = _context.People.AsNoTracking().FirstOrDefault(z => z.Name == request.NewName && z.Id != person.Id);
 
-            if (personWithNewName is not null) throw new BadHttpRequestException("Bad Request");
+            if (personWithNewName is not null) throw new BadHttpRequestException($"A person named {request.NewName} already exists");
 
             return Task.CompletedTask;
         }
