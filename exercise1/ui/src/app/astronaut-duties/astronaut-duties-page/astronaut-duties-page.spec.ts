@@ -119,6 +119,71 @@ describe('AstronautDutiesPage', () => {
     expect(summaryText()).not.toContain('Rank');
   });
 
+  describe('loading and errors', () => {
+    const url = '/api/AstronautDuty/Sally%20Ride';
+
+    it('says it is loading while the request is running', async () => {
+      showPerson('Sally Ride');
+
+      expect(page.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+        'Loading Sally Ride…',
+      );
+
+      await respondWith('Sally Ride', sallyRide);
+      expect(page.querySelector('[role="status"]')).toBeNull();
+    });
+
+    it("shows the API's message for a name that doesn't exist", async () => {
+      showPerson('Sally Ride');
+
+      http
+        .expectOne(url)
+        .flush(
+          { success: false, message: 'Person not found', responseCode: 404 },
+          { status: 404, statusText: 'Not Found' },
+        );
+      await fixture.whenStable();
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('Person not found');
+      expect(page.querySelector('section')).toBeNull();
+    });
+
+    it('says the API could not be reached when there is no response', async () => {
+      showPerson('Sally Ride');
+
+      http.expectOne(url).error(new ProgressEvent('error'));
+      await fixture.whenStable();
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain(
+        "Couldn't reach the Stargate API.",
+      );
+    });
+
+    it('loads again when Try again is pressed', async () => {
+      showPerson('Sally Ride');
+      http.expectOne(url).error(new ProgressEvent('error'));
+      await fixture.whenStable();
+
+      page.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+      TestBed.tick();
+      await respondWith('Sally Ride', sallyRide);
+
+      expect(page.querySelector('[role="alert"]')).toBeNull();
+      expect(page.querySelector('section h2')?.textContent?.trim()).toBe('Sally Ride');
+    });
+
+    it('always has a link back to the people table', async () => {
+      showPerson('Sally Ride');
+      http.expectOne(url).error(new ProgressEvent('error'));
+      await fixture.whenStable();
+
+      const back = Array.from(page.querySelectorAll('a')).find(
+        (link) => link.textContent?.trim() === 'Back to people',
+      );
+      expect(back?.getAttribute('href')).toBe('/');
+    });
+  });
+
   describe('duty history', () => {
     const withDuties: AstronautDutiesResponse = {
       ...sallyRide,

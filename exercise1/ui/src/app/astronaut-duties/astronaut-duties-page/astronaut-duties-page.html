@@ -1,4 +1,13 @@
-@if (duties.hasValue()) {
+<a routerLink="/">Back to people</a>
+
+@if (duties.isLoading()) {
+  <p role="status">Loading {{ name() }}…</p>
+} @else if (duties.error()) {
+  <div role="alert">
+    <p>{{ errorMessage() }}</p>
+    <button type="button" (click)="duties.reload()">Try again</button>
+  </div>
+} @else if (duties.hasValue()) {
   @let person = duties.value().person;
   <section aria-labelledby="person-name">
     <h2 id="person-name">{{ person.name }}</h2>

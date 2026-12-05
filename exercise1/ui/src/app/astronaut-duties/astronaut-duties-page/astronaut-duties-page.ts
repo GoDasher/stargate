@@ -1,10 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { apiErrorMessage } from '../../shared/api-error-message';
 import { AstronautDutyApi } from '../astronaut-duty-api';
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   selector: 'app-astronaut-duties-page',
   styleUrl: './astronaut-duties-page.scss',
   templateUrl: './astronaut-duties-page.html',
@@ -18,5 +20,10 @@ export class AstronautDutiesPage {
   protected readonly duties = rxResource({
     params: () => this.name(),
     stream: ({ params: name }) => this.api.getDutiesByName(name),
+  });
+
+  protected readonly errorMessage = computed(() => {
+    const error = this.duties.error();
+    return error ? apiErrorMessage(error) : '';
   });
 }
