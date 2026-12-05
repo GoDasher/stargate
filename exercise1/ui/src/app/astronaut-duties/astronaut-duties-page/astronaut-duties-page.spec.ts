@@ -1,0 +1,135 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
+import { AstronautDutiesPage } from './astronaut-duties-page';
+import { AstronautDutiesResponse } from '../astronaut-duty.model';
+
+describe('AstronautDutiesPage', () => {
+  let fixture: ComponentFixture<AstronautDutiesPage>;
+  let page: HTMLElement;
+  let http: HttpTestingController;
+
+  const sallyRide: AstronautDutiesResponse = {
+    person: {
+      personId: 3,
+      name: 'Sally Ride',
+      currentRank: 'CPT',
+      currentDutyTitle: 'Flight Engineer',
+      careerStartDate: '1983-06-18T00:00:00',
+      careerEndDate: null,
+    },
+    astronautDuties: [],
+    success: true,
+    message: 'Successful',
+    responseCode: 200,
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AstronautDutiesPage],
+      providers: [provideHttpClientTesting(), provideRouter(routes, withComponentInputBinding())],
+    }).compileComponents();
+
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
+  });
+
+  function showPerson(name: string) {
+    fixture = TestBed.createComponent(AstronautDutiesPage);
+    page = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('name', name);
+    // Run change detection so the request is sent. whenStable() would wait for the
+    // still-open request and time out.
+    TestBed.tick();
+  }
+
+  async function respondWith(name: string, response: AstronautDutiesResponse) {
+    http.expectOne(`/api/AstronautDuty/${encodeURIComponent(name)}`).flush(response);
+    await fixture.whenStable();
+  }
+
+  function summaryText(): string {
+    return Array.from(page.querySelectorAll('section dt, section dd, section p'))
+      .map((element) => element.textContent?.trim())
+      .join(' ');
+  }
+
+  it('shows the person named in the URL', async () => {
+    const harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/people/Sally%20Ride');
+
+    // The page is lazy-loaded, so retry until its request has been sent.
+    const request = await vi.waitFor(() => http.expectOne('/api/AstronautDuty/Sally%20Ride'));
+    request.flush(sallyRide);
+    await navigation;
+    await harness.fixture.whenStable();
+
+    const heading = (harness.routeNativeElement as HTMLElement).querySelector('h2');
+    expect(heading?.textContent?.trim()).toBe('Sally Ride');
+  });
+
+  it('shows the person found by name', async () => {
+    showPerson('Sally Ride');
+    await respondWith('Sally Ride', sallyRide);
+
+    expect(page.querySelector('section h2')?.textContent?.trim()).toBe('Sally Ride');
+    expect(summaryText()).toContain('Rank CPT');
+    expect(summaryText()).toContain('Current duty Flight Engineer');
+    expect(summaryText()).toContain('Career start June 18, 1983');
+    expect(summaryText()).not.toContain('Career end');
+  });
+
+  it('shows the career end date of a retired astronaut', async () => {
+    const retired: AstronautDutiesResponse = {
+      ...sallyRide,
+      person: {
+        ...sallyRide.person,
+        currentDutyTitle: 'RETIRED',
+        careerEndDate: '1987-08-14T00:00:00',
+      },
+    };
+
+    showPerson('Sally Ride');
+    await respondWith('Sally Ride', retired);
+
+    expect(summaryText()).toContain('Career end August 14, 1987');
+  });
+
+  it('says so when the person has never been an astronaut', async () => {
+    const civilian: AstronautDutiesResponse = {
+      ...sallyRide,
+      person: {
+        ...sallyRide.person,
+        name: 'John Doe',
+        currentRank: '',
+        currentDutyTitle: '',
+        careerStartDate: null,
+      },
+    };
+
+    showPerson('John Doe');
+    await respondWith('John Doe', civilian);
+
+    expect(summaryText()).toContain('John Doe has never been an astronaut.');
+    expect(summaryText()).not.toContain('Rank');
+  });
+
+  it('loads the new person when the name changes', async () => {
+    showPerson('Sally Ride');
+    await respondWith('Sally Ride', sallyRide);
+
+    fixture.componentRef.setInput('name', 'John Doe');
+    TestBed.tick();
+    await respondWith('John Doe', {
+      ...sallyRide,
+      person: { ...sallyRide.person, name: 'John Doe' },
+    });
+
+    expect(page.querySelector('section h2')?.textContent?.trim()).toBe('John Doe');
+  });
+});

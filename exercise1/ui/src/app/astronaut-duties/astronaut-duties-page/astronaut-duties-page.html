@@ -1,0 +1,23 @@
+@if (duties.hasValue()) {
+  @let person = duties.value().person;
+  <section aria-labelledby="person-name">
+    <h2 id="person-name">{{ person.name }}</h2>
+
+    @if (person.careerStartDate) {
+      <dl>
+        <dt>Rank</dt>
+        <dd>{{ person.currentRank }}</dd>
+        <dt>Current duty</dt>
+        <dd>{{ person.currentDutyTitle }}</dd>
+        <dt>Career start</dt>
+        <dd>{{ person.careerStartDate | date: 'longDate' }}</dd>
+        @if (person.careerEndDate) {
+          <dt>Career end</dt>
+          <dd>{{ person.careerEndDate | date: 'longDate' }}</dd>
+        }
+      </dl>
+    } @else {
+      <p>{{ person.name }} has never been an astronaut.</p>
+    }
+  </section>
+}
