@@ -32,11 +32,11 @@ namespace StargateAPI.Business.Commands
         {
             var person = _context.People.AsNoTracking().FirstOrDefault(z => z.Name == request.Name);
 
-            if (person is null) throw new BadHttpRequestException("Bad Request");
+            if (person is null) throw new BadHttpRequestException("Person not found", StatusCodes.Status404NotFound);
 
             var verifyNoPreviousDuty = _context.AstronautDuties.FirstOrDefault(z => z.PersonId == person.Id && z.DutyTitle == request.DutyTitle && z.DutyStartDate == request.DutyStartDate.Date);
 
-            if (verifyNoPreviousDuty is not null) throw new BadHttpRequestException("Bad Request");
+            if (verifyNoPreviousDuty is not null) throw new BadHttpRequestException($"{request.Name} already has a {request.DutyTitle} duty starting on {request.DutyStartDate:yyyy-MM-dd}");
 
             // The handler ends the current duty the day before the new one starts, so the new duty
             // must start after the current one or the current duty would end before it began.
@@ -45,7 +45,7 @@ namespace StargateAPI.Business.Commands
                 .OrderByDescending(z => z.DutyStartDate)
                 .FirstOrDefault();
 
-            if (currentDuty is not null && request.DutyStartDate.Date <= currentDuty.DutyStartDate) throw new BadHttpRequestException("Bad Request");
+            if (currentDuty is not null && request.DutyStartDate.Date <= currentDuty.DutyStartDate) throw new BadHttpRequestException($"A new duty must start after {request.Name}'s current duty, which started on {currentDuty.DutyStartDate:yyyy-MM-dd}");
 
             return Task.CompletedTask;
         }

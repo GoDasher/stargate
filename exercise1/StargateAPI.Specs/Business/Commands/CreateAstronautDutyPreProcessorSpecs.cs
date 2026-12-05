@@ -23,8 +23,11 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
     [Fact]
     public async Task Rejects_a_duty_for_a_person_who_does_not_exist()
     {
-        await Assert.ThrowsAsync<BadHttpRequestException>(
+        BadHttpRequestException exception = await Assert.ThrowsAsync<BadHttpRequestException>(
             () => Process(Duty("Nobody", "Mission Specialist", new DateTime(1983, 6, 18))));
+
+        Assert.Equal("Person not found", exception.Message);
+        Assert.Equal(StatusCodes.Status404NotFound, exception.StatusCode);
     }
 
     [Fact]
@@ -33,8 +36,10 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
         database.AddPerson("Sally Ride");
         await AddDuty(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18)));
 
-        await Assert.ThrowsAsync<BadHttpRequestException>(
+        BadHttpRequestException exception = await Assert.ThrowsAsync<BadHttpRequestException>(
             () => Process(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18))));
+
+        Assert.Equal("Sally Ride already has a Mission Specialist duty starting on 1983-06-18", exception.Message);
     }
 
     [Fact]
@@ -57,8 +62,10 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
         database.AddPerson("Sally Ride");
         await AddDuty(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18, 11, 33, 0)));
 
-        await Assert.ThrowsAsync<BadHttpRequestException>(
+        BadHttpRequestException exception = await Assert.ThrowsAsync<BadHttpRequestException>(
             () => Process(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18, 11, 33, 0))));
+
+        Assert.Equal("Sally Ride already has a Mission Specialist duty starting on 1983-06-18", exception.Message);
     }
 
     [Fact]
@@ -68,8 +75,10 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
         database.AddPerson("Sally Ride");
         await AddDuty(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18)));
 
-        await Assert.ThrowsAsync<BadHttpRequestException>(
+        BadHttpRequestException exception = await Assert.ThrowsAsync<BadHttpRequestException>(
             () => Process(Duty("Sally Ride", "Flight Engineer", new DateTime(1983, 6, 18))));
+
+        Assert.Equal("A new duty must start after Sally Ride's current duty, which started on 1983-06-18", exception.Message);
     }
 
     [Fact]
@@ -80,8 +89,10 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
         database.AddPerson("Sally Ride");
         await AddDuty(Duty("Sally Ride", "Mission Specialist", new DateTime(1983, 6, 18)));
 
-        await Assert.ThrowsAsync<BadHttpRequestException>(
+        BadHttpRequestException exception = await Assert.ThrowsAsync<BadHttpRequestException>(
             () => Process(Duty("Sally Ride", "Flight Engineer", new DateTime(1983, 1, 1))));
+
+        Assert.Equal("A new duty must start after Sally Ride's current duty, which started on 1983-06-18", exception.Message);
     }
 
     private async Task Process(CreateAstronautDuty request)

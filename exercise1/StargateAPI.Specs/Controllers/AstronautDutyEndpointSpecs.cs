@@ -77,15 +77,16 @@ public sealed class AstronautDutyEndpointSpecs : IDisposable
     }
 
     [Fact]
-    public async Task Rejects_a_duty_for_an_unknown_person_with_a_json_bad_request_response()
+    public async Task Responds_not_found_with_a_json_response_when_adding_a_duty_for_an_unknown_person()
     {
         HttpResponseMessage response = await client.PostAsJsonAsync(
             "/AstronautDuty", Duty("Nobody", "Mission Specialist", new DateTime(1983, 6, 18)));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
         BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
         Assert.False(body?.Success);
+        Assert.Equal("Person not found", body?.Message);
     }
 
     private static CreateAstronautDuty Duty(string name, string dutyTitle, DateTime dutyStartDate)
