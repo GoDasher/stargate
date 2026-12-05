@@ -17,17 +17,30 @@ namespace StargateAPI.Specs.TestSupport;
 /// in-memory SQLite database with the real migrations applied.
 /// </summary>
 /// <remarks>
+/// Each context opens its own connection to a named, shared-cache in-memory database, as the app
+/// does with its database file. Sharing one SqliteConnection object isn't safe, because the
+/// logging sink writes on a background thread while requests run. The factory holds one extra
+/// connection open, which keeps the in-memory database alive until the factory is disposed.
+/// </remarks>
+/// <remarks>
 /// The type argument only tells the factory which assembly holds the app's entry point. Using
 /// a public controller avoids having to change Program.cs to make the generated Program class
 /// visible to the tests.
 /// </remarks>
 public sealed class StargateApiFactory : WebApplicationFactory<PersonController>
 {
-    private readonly SqliteConnection connection = new("DataSource=:memory:");
+    private readonly string connectionString =
+        $"DataSource=stargate-tests-{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
+    private readonly SqliteConnection keepAliveConnection;
+
+    public StargateApiFactory()
+    {
+        keepAliveConnection = new SqliteConnection(connectionString);
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        connection.Open();
+        keepAliveConnection.Open();
 
         builder.ConfigureTestServices(services =>
         {
@@ -35,7 +48,7 @@ public sealed class StargateApiFactory : WebApplicationFactory<PersonController>
             // as a separate service, so remove both it and the built options.
             services.RemoveAll<IDbContextOptionsConfiguration<StargateContext>>();
             services.RemoveAll<DbContextOptions<StargateContext>>();
-            services.AddDbContext<StargateContext>(options => options.UseSqlite(connection));
+            services.AddDbContext<StargateContext>(options => options.UseSqlite(connectionString));
         });
     }
 
@@ -55,7 +68,7 @@ public sealed class StargateApiFactory : WebApplicationFactory<PersonController>
 
         if (disposing)
         {
-            connection.Dispose();
+            keepAliveConnection.Dispose();
         }
     }
 }

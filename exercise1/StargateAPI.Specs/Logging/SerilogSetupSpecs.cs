@@ -1,6 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog.Extensions.Logging;
+using StargateAPI.Business.Data;
 using StargateAPI.Specs.TestSupport;
 
 namespace StargateAPI.Specs.Logging;
@@ -36,6 +38,30 @@ public sealed class SerilogSetupSpecs : IDisposable
 
         Assert.False(logger.IsEnabled(LogLevel.Information));
         Assert.True(logger.IsEnabled(LogLevel.Warning));
+    }
+
+    [Fact]
+    public async Task Stores_the_apps_log_messages_in_the_database()
+    {
+        ILogger logger = factory.Services.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("StargateAPI.Specs.Logging");
+
+        logger.LogInformation("Logged from the {Spec} spec", "database sink");
+
+        // The sink writes in the background in batches, so wait for the row to appear.
+        ProcessLog? log = null;
+        for (var attempt = 0; attempt < 50 && log is null; attempt++)
+        {
+            await Task.Delay(100);
+            using IServiceScope scope = factory.Services.CreateScope();
+            log = scope.ServiceProvider.GetRequiredService<StargateContext>().ProcessLogs
+                .AsNoTracking()
+                .FirstOrDefault(z => z.SourceContext == "StargateAPI.Specs.Logging");
+        }
+
+        Assert.NotNull(log);
+        Assert.Equal("Information", log.Level);
+        Assert.Equal("Logged from the database sink spec", log.Message);
     }
 
     public void Dispose()

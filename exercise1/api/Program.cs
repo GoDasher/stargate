@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using Serilog.Configuration;
 using StargateAPI.Business.Commands;
 using StargateAPI.Business.Data;
 using StargateAPI.ExceptionHandling;
+using StargateAPI.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,11 +36,18 @@ builder.Services.AddMediatR(cfg =>
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// Replaces the default logging, so every ILogger<T> writes through Serilog. Sinks and minimum
-// levels come from the "Serilog" section of appsettings.json.
+// Replaces the default logging, so every ILogger<T> writes through Serilog. The console sink and
+// minimum levels come from the "Serilog" section of appsettings.json. The database sink is added
+// here because it needs the app's services to reach the database. preserveStaticLogger keeps this
+// logger owned by the app instead of becoming the process-wide Log.Logger, so hosts running side
+// by side (as the API tests do) each log to their own sinks and database.
 builder.Services.AddSerilog((services, configuration) => configuration
     .ReadFrom.Configuration(builder.Configuration)
-    .ReadFrom.Services(services));
+    .ReadFrom.Services(services)
+    .WriteTo.Sink(
+        new ProcessLogSink(services.GetRequiredService<IServiceScopeFactory>()),
+        new BatchingOptions { BatchSizeLimit = 100, BufferingTimeLimit = TimeSpan.FromSeconds(2) }),
+    preserveStaticLogger: true);
 
 var app = builder.Build();
 
