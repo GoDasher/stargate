@@ -32,6 +32,7 @@ builder.Services.AddMediatR(cfg =>
     cfg.AddRequestPreProcessor<UpdatePersonPreProcessor>();
     cfg.AddRequestPreProcessor<CreateAstronautDutyPreProcessor>();
     cfg.RegisterServicesFromAssemblies(typeof(Program).Assembly);
+    cfg.AddOpenBehavior(typeof(RequestLoggingBehavior<,>));
 });
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
