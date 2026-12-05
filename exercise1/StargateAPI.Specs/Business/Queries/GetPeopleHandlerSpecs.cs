@@ -39,10 +39,18 @@ public sealed class GetPeopleHandlerSpecs : IDisposable
         Assert.Null(civilian.CareerStartDate);
     }
 
-    private async Task<GetPeopleResult> Handle()
+    [Fact]
+    public async Task Stops_without_returning_people_when_the_request_is_cancelled()
+    {
+        database.AddPerson("Sally Ride");
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Handle(new CancellationToken(canceled: true)));
+    }
+
+    private async Task<GetPeopleResult> Handle(CancellationToken cancellationToken = default)
     {
         using StargateContext context = database.CreateContext();
-        return await new GetPeopleHandler(context).Handle(new GetPeople(), CancellationToken.None);
+        return await new GetPeopleHandler(context).Handle(new GetPeople(), cancellationToken);
     }
 
     private async Task AddDuty(CreateAstronautDuty request)

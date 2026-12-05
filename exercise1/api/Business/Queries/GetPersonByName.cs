@@ -26,7 +26,7 @@ namespace StargateAPI.Business.Queries
 
             var query = "SELECT a.Id as PersonId, a.Name, b.CurrentRank, b.CurrentDutyTitle, b.CareerStartDate, b.CareerEndDate FROM [Person] a LEFT JOIN [AstronautDetail] b on b.PersonId = a.Id WHERE a.Name = @Name";
 
-            var person = await _context.Connection.QueryAsync<PersonAstronaut>(query, new { request.Name });
+            var person = await _context.Connection.QueryAsync<PersonAstronaut>(new CommandDefinition(query, new { request.Name }, cancellationToken: cancellationToken));
 
             result.Person = person.FirstOrDefault();
 

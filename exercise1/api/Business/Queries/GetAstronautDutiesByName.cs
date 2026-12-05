@@ -28,7 +28,7 @@ namespace StargateAPI.Business.Queries
 
             var query = "SELECT a.Id as PersonId, a.Name, b.CurrentRank, b.CurrentDutyTitle, b.CareerStartDate, b.CareerEndDate FROM [Person] a LEFT JOIN [AstronautDetail] b on b.PersonId = a.Id WHERE a.Name = @Name";
 
-            var person = await _context.Connection.QueryFirstOrDefaultAsync<PersonAstronaut>(query, new { request.Name });
+            var person = await _context.Connection.QueryFirstOrDefaultAsync<PersonAstronaut>(new CommandDefinition(query, new { request.Name }, cancellationToken: cancellationToken));
 
             if (person is null)
             {
@@ -39,7 +39,7 @@ namespace StargateAPI.Business.Queries
 
             query = "SELECT * FROM [AstronautDuty] WHERE PersonId = @PersonId Order By DutyStartDate Desc";
 
-            var duties = await _context.Connection.QueryAsync<AstronautDuty>(query, new { person.PersonId });
+            var duties = await _context.Connection.QueryAsync<AstronautDuty>(new CommandDefinition(query, new { person.PersonId }, cancellationToken: cancellationToken));
 
             result.AstronautDuties = duties.ToList();
 

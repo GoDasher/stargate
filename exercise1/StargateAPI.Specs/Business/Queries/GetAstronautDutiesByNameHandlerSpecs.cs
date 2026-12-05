@@ -57,11 +57,19 @@ public sealed class GetAstronautDutiesByNameHandlerSpecs : IDisposable
         Assert.Equal(StatusCodes.Status404NotFound, exception.StatusCode);
     }
 
-    private async Task<GetAstronautDutiesByNameResult> Handle(string name)
+    [Fact]
+    public async Task Stops_without_returning_the_duties_when_the_request_is_cancelled()
+    {
+        database.AddPerson("Sally Ride");
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Handle("Sally Ride", new CancellationToken(canceled: true)));
+    }
+
+    private async Task<GetAstronautDutiesByNameResult> Handle(string name, CancellationToken cancellationToken = default)
     {
         using StargateContext context = database.CreateContext();
         return await new GetAstronautDutiesByNameHandler(context)
-            .Handle(new GetAstronautDutiesByName { Name = name }, CancellationToken.None);
+            .Handle(new GetAstronautDutiesByName { Name = name }, cancellationToken);
     }
 
     private async Task AddDuty(CreateAstronautDuty request)
