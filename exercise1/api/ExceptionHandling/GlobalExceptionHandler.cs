@@ -17,6 +17,11 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
 
         if (exception is BadHttpRequestException badRequest)
         {
+            // An expected rejection of what the client sent, not a fault, so a warning without the
+            // exception's stack trace.
+            logger.LogWarning("Rejected {Method} {Path} with {StatusCode}: {Reason}",
+                httpContext.Request.Method, httpContext.Request.Path, badRequest.StatusCode, badRequest.Message);
+
             response = Failure(badRequest.StatusCode, badRequest.Message);
         }
         else
