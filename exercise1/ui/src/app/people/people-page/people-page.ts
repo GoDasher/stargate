@@ -19,16 +19,38 @@ export class PeoplePage {
     stream: () => this.api.getPeople(),
   });
 
-  private readonly filterModel = signal({ name: '' });
+  private readonly filterModel = signal({ name: '', rank: '', dutyTitle: '' });
   protected readonly filters = form(this.filterModel);
 
+  private readonly allPeople = computed(() =>
+    this.people.hasValue() ? this.people.value().people : [],
+  );
+
+  /** Each rank in the data once, sorted. People who were never astronauts have none. */
+  protected readonly ranks = computed(() =>
+    distinctSorted(this.allPeople().map((person) => person.currentRank)),
+  );
+
+  protected readonly dutyTitles = computed(() =>
+    distinctSorted(this.allPeople().map((person) => person.currentDutyTitle)),
+  );
+
   protected readonly filteredPeople = computed(() => {
-    const people = this.people.hasValue() ? this.people.value().people : [];
-    const name = this.filterModel().name.trim().toLowerCase();
-    return people.filter((person) => person.name.toLowerCase().includes(name));
+    const { name, rank, dutyTitle } = this.filterModel();
+    const nameText = name.trim().toLowerCase();
+    return this.allPeople().filter(
+      (person) =>
+        person.name.toLowerCase().includes(nameText) &&
+        (rank === '' || person.currentRank === rank) &&
+        (dutyTitle === '' || person.currentDutyTitle === dutyTitle),
+    );
   });
 
   protected openPerson(name: string) {
     this.router.navigate(['/people', name]);
   }
+}
+
+function distinctSorted(values: string[]): string[] {
+  return [...new Set(values.filter((value) => value !== ''))].sort();
 }

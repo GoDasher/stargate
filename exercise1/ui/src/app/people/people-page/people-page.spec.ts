@@ -102,6 +102,100 @@ describe('PeoplePage', () => {
     );
   }
 
+  function dropdown(labelText: string): HTMLSelectElement {
+    const label = Array.from(page.querySelectorAll('label')).find(
+      (element) => element.textContent?.trim() === labelText,
+    );
+    return page.querySelector<HTMLSelectElement>(`#${label?.htmlFor}`)!;
+  }
+
+  function optionsOf(select: HTMLSelectElement): string[] {
+    return Array.from(select.options).map((option) => option.textContent?.trim() ?? '');
+  }
+
+  async function choose(select: HTMLSelectElement, text: string) {
+    const option = Array.from(select.options).find((o) => o.textContent?.trim() === text)!;
+    select.value = option.value;
+    select.dispatchEvent(new Event('input'));
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+
+  describe('rank and duty title filters', () => {
+    const crew: PeopleResponse = {
+      ...people,
+      people: [
+        ...people.people,
+        {
+          personId: 5,
+          name: 'Maria Alvarez',
+          currentRank: 'CPT',
+          currentDutyTitle: 'Commander',
+          careerStartDate: '2010-01-04T00:00:00',
+          careerEndDate: null,
+        },
+      ],
+    };
+
+    it('has labelled rank and duty title dropdowns', async () => {
+      await showPeople(crew);
+
+      expect(dropdown('Rank')).not.toBeNull();
+      expect(dropdown('Duty title')).not.toBeNull();
+    });
+
+    it('offers each rank and duty title in the data once, sorted, after an All option', async () => {
+      await showPeople(crew);
+
+      expect(optionsOf(dropdown('Rank'))).toEqual(['All ranks', 'COL', 'CPT']);
+      expect(optionsOf(dropdown('Duty title'))).toEqual([
+        'All duty titles',
+        'Commander',
+        'Flight Engineer',
+        'RETIRED',
+      ]);
+    });
+
+    it('shows only the people with the chosen rank', async () => {
+      await showPeople(crew);
+
+      await choose(dropdown('Rank'), 'CPT');
+
+      expect(shownNames()).toEqual(['Sally Ride', 'Maria Alvarez']);
+    });
+
+    it('shows only the people with the chosen duty title', async () => {
+      await showPeople(crew);
+
+      await choose(dropdown('Duty title'), 'RETIRED');
+
+      expect(shownNames()).toEqual(['Kenji Watanabe']);
+    });
+
+    it('applies the name, rank and duty title filters together', async () => {
+      await showPeople(crew);
+
+      await choose(dropdown('Rank'), 'CPT');
+      await searchByName('maria');
+
+      expect(shownNames()).toEqual(['Maria Alvarez']);
+
+      await choose(dropdown('Duty title'), 'Flight Engineer');
+
+      expect(shownNames()).toEqual([]);
+      expect(page.textContent).toContain('No people match your filters.');
+    });
+
+    it('shows everyone again when All is chosen', async () => {
+      await showPeople(crew);
+      await choose(dropdown('Rank'), 'COL');
+
+      await choose(dropdown('Rank'), 'All ranks');
+
+      expect(shownNames()).toEqual(['Sally Ride', 'Kenji Watanabe', 'John Doe', 'Maria Alvarez']);
+    });
+  });
+
   describe('name search', () => {
     const doePeople: PeopleResponse = {
       ...people,
@@ -145,7 +239,7 @@ describe('PeoplePage', () => {
       await searchByName('Neil');
 
       expect(page.querySelector('table')).toBeNull();
-      expect(page.textContent).toContain('No people match your search.');
+      expect(page.textContent).toContain('No people match your filters.');
     });
   });
 
