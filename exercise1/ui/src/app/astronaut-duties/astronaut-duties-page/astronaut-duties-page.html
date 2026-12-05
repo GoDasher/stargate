@@ -19,5 +19,32 @@
     } @else {
       <p>{{ person.name }} has never been an astronaut.</p>
     }
+
+    @let history = duties.value().astronautDuties;
+    @if (history.length > 0) {
+      <table>
+        <caption>
+          Duty history
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Rank</th>
+            <th scope="col">Duty title</th>
+            <th scope="col">Start date</th>
+            <th scope="col">End date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (duty of history; track duty.id) {
+            <tr>
+              <td>{{ duty.rank }}</td>
+              <td>{{ duty.dutyTitle }}</td>
+              <td>{{ duty.dutyStartDate | date: 'longDate' }}</td>
+              <td>{{ duty.dutyEndDate ? (duty.dutyEndDate | date: 'longDate') : 'Current' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   </section>
 }

@@ -119,6 +119,64 @@ describe('AstronautDutiesPage', () => {
     expect(summaryText()).not.toContain('Rank');
   });
 
+  describe('duty history', () => {
+    const withDuties: AstronautDutiesResponse = {
+      ...sallyRide,
+      astronautDuties: [
+        {
+          id: 7,
+          personId: 3,
+          rank: 'CPT',
+          dutyTitle: 'Flight Engineer',
+          dutyStartDate: '1984-10-05T00:00:00',
+          dutyEndDate: null,
+        },
+        {
+          id: 4,
+          personId: 3,
+          rank: '1LT',
+          dutyTitle: 'Mission Specialist',
+          dutyStartDate: '1983-06-18T00:00:00',
+          dutyEndDate: '1984-10-04T00:00:00',
+        },
+      ],
+    };
+
+    function historyRows(): string[][] {
+      return Array.from(page.querySelectorAll('table tr')).map((row) =>
+        Array.from(row.querySelectorAll('th, td')).map((cell) => cell.textContent?.trim() ?? ''),
+      );
+    }
+
+    it('lists every duty, newest first, under column headings', async () => {
+      showPerson('Sally Ride');
+      await respondWith('Sally Ride', withDuties);
+
+      expect(page.querySelector('table caption')?.textContent?.trim()).toBe('Duty history');
+      expect(historyRows()).toEqual([
+        ['Rank', 'Duty title', 'Start date', 'End date'],
+        ['CPT', 'Flight Engineer', 'October 5, 1984', 'Current'],
+        ['1LT', 'Mission Specialist', 'June 18, 1983', 'October 4, 1984'],
+      ]);
+    });
+
+    it('uses column header cells so screen readers announce them', async () => {
+      showPerson('Sally Ride');
+      await respondWith('Sally Ride', withDuties);
+
+      const headers = Array.from(page.querySelectorAll('thead th'));
+      expect(headers).toHaveLength(4);
+      expect(headers.every((header) => header.getAttribute('scope') === 'col')).toBe(true);
+    });
+
+    it('shows no table when the person has no duties', async () => {
+      showPerson('Sally Ride');
+      await respondWith('Sally Ride', sallyRide);
+
+      expect(page.querySelector('table')).toBeNull();
+    });
+  });
+
   it('loads the new person when the name changes', async () => {
     showPerson('Sally Ride');
     await respondWith('Sally Ride', sallyRide);
