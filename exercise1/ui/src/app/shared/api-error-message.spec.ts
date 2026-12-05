@@ -17,8 +17,28 @@ describe('apiErrorMessage', () => {
     expect(apiErrorMessage(error)).toBe("Couldn't reach the Stargate API.");
   });
 
+  it.each([
+    [502, 'Bad Gateway'],
+    [503, 'Service Unavailable'],
+    [504, 'Gateway Timeout'],
+  ])('says the API could not be reached when a proxy answers %i for it', (status, statusText) => {
+    // The dev server's proxy answers 502 with an empty text body when the API isn't running.
+    const error = new HttpErrorResponse({ status, statusText, error: '' });
+
+    expect(apiErrorMessage(error)).toBe("Couldn't reach the Stargate API.");
+  });
+
+  it('prefers the API message even for a gateway status', () => {
+    const error = new HttpErrorResponse({
+      status: 503,
+      error: { success: false, message: 'Down for maintenance', responseCode: 503 },
+    });
+
+    expect(apiErrorMessage(error)).toBe('Down for maintenance');
+  });
+
   it('falls back to a general message when the body has no message', () => {
-    const error = new HttpErrorResponse({ status: 502, error: 'Bad Gateway' });
+    const error = new HttpErrorResponse({ status: 500, error: 'Internal Server Error' });
 
     expect(apiErrorMessage(error)).toBe('Something went wrong. Please try again.');
   });

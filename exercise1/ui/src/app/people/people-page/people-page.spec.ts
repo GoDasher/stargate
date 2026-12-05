@@ -245,6 +245,18 @@ describe('PeoplePage', () => {
       );
     });
 
+    it('says the API could not be reached when the dev proxy answers 502', async () => {
+      startLoading();
+
+      // What ng serve's proxy sends when the API isn't running.
+      http.expectOne('/api/Person').flush('', { status: 502, statusText: 'Bad Gateway' });
+      await settle();
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain(
+        "Couldn't reach the Stargate API.",
+      );
+    });
+
     it('loads again when Try again is pressed', async () => {
       startLoading();
       http.expectOne('/api/Person').error(new ProgressEvent('error'));
