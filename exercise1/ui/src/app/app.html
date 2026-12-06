@@ -1,5 +1,15 @@
 <header>
   <h1>Stargate</h1>
+  <nav aria-label="Main">
+    <a
+      routerLink="/"
+      routerLinkActive="current"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >People</a
+    >
+    <a routerLink="/logs" routerLinkActive="current" ariaCurrentWhenActive="page">Logs</a>
+  </nav>
   <button
     type="button"
     class="theme-toggle"
