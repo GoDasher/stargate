@@ -95,10 +95,10 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
         Assert.Equal("A new duty must start after Sally Ride's current duty, which started on 1983-06-18", exception.Message);
     }
 
-    private async Task Process(CreateAstronautDuty request, CancellationToken cancellationToken = default)
+    private async Task Process(CreateAstronautDuty request)
     {
         using StargateContext context = database.CreateContext();
-        await new CreateAstronautDutyPreProcessor(context).Process(request, cancellationToken);
+        await new CreateAstronautDutyPreProcessor(context).Process(request, CancellationToken.None);
     }
 
     private async Task AddDuty(CreateAstronautDuty request)

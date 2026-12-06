@@ -63,10 +63,10 @@ public sealed class UpdatePersonPreProcessorSpecs : IDisposable
         Assert.Equal(StatusCodes.Status400BadRequest, exception.StatusCode);
     }
 
-    private async Task Process(UpdatePerson request, CancellationToken cancellationToken = default)
+    private async Task Process(UpdatePerson request)
     {
         using StargateContext context = database.CreateContext();
-        await new UpdatePersonPreProcessor(context).Process(request, cancellationToken);
+        await new UpdatePersonPreProcessor(context).Process(request, CancellationToken.None);
     }
 
     private static UpdatePerson Rename(string name, string newName)

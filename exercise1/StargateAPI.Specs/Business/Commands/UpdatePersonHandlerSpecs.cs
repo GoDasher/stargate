@@ -43,10 +43,10 @@ public sealed class UpdatePersonHandlerSpecs : IDisposable
         Assert.Equal(new[] { "Mission Specialist" }, career.AstronautDuties.Select(duty => duty.DutyTitle));
     }
 
-    private async Task<UpdatePersonResult> Handle(UpdatePerson request, CancellationToken cancellationToken = default)
+    private async Task<UpdatePersonResult> Handle(UpdatePerson request)
     {
         using StargateContext context = database.CreateContext();
-        return await new UpdatePersonHandler(context).Handle(request, cancellationToken);
+        return await new UpdatePersonHandler(context).Handle(request, CancellationToken.None);
     }
 
     private async Task AddDuty(CreateAstronautDuty request)

@@ -104,10 +104,10 @@ public sealed class CreateAstronautDutyHandlerSpecs : IDisposable
         Assert.Equal("Chief Engineer", detail.CurrentDutyTitle);
     }
 
-    private async Task<CreateAstronautDutyResult> Handle(CreateAstronautDuty request, CancellationToken cancellationToken = default)
+    private async Task<CreateAstronautDutyResult> Handle(CreateAstronautDuty request)
     {
         using StargateContext context = database.CreateContext();
-        return await new CreateAstronautDutyHandler(context).Handle(request, cancellationToken);
+        return await new CreateAstronautDutyHandler(context).Handle(request, CancellationToken.None);
     }
 
     private async Task<AstronautDetail> SingleDetail()
