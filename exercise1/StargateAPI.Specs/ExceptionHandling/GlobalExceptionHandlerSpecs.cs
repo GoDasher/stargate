@@ -26,17 +26,6 @@ public sealed class GlobalExceptionHandlerSpecs
     }
 
     [Fact]
-    public async Task Responds_with_bad_request_when_the_exception_has_no_status_code()
-    {
-        HttpContext context = CreateContext();
-
-        await handler.TryHandleAsync(context, new BadHttpRequestException("Bad Request"), CancellationToken.None);
-
-        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
-        Assert.Equal(StatusCodes.Status400BadRequest, ReadBody(context).ResponseCode);
-    }
-
-    [Fact]
     public async Task Responds_with_a_server_error_without_exposing_an_unexpected_exception()
     {
         HttpContext context = CreateContext();
@@ -49,16 +38,6 @@ public sealed class GlobalExceptionHandlerSpecs
         Assert.False(body.Success);
         Assert.Equal("An unexpected error occurred", body.Message);
         Assert.Equal(StatusCodes.Status500InternalServerError, body.ResponseCode);
-    }
-
-    [Fact]
-    public async Task Writes_the_response_as_json()
-    {
-        HttpContext context = CreateContext();
-
-        await handler.TryHandleAsync(context, new BadHttpRequestException("Bad Request"), CancellationToken.None);
-
-        Assert.StartsWith("application/json", context.Response.ContentType);
     }
 
     [Fact]

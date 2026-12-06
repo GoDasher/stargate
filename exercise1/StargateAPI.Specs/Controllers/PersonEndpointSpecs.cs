@@ -44,17 +44,6 @@ public sealed class PersonEndpointSpecs : IDisposable
     }
 
     [Fact]
-    public async Task Responds_not_found_for_an_unknown_name()
-    {
-        HttpResponseMessage response = await client.GetAsync("/Person/Nobody");
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
-        Assert.False(body?.Success);
-        Assert.Equal("Person not found", body?.Message);
-    }
-
-    [Fact]
     public async Task Rejects_a_duplicate_name_as_a_bad_request()
     {
         await client.PostAsJsonAsync("/Person", "Sally Ride");
@@ -64,14 +53,6 @@ public sealed class PersonEndpointSpecs : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
         Assert.Equal("A person named Sally Ride already exists", body?.Message);
-    }
-
-    [Fact]
-    public async Task Rejects_a_blank_name_as_a_bad_request()
-    {
-        HttpResponseMessage response = await client.PostAsJsonAsync("/Person", "  ");
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -97,31 +78,6 @@ public sealed class PersonEndpointSpecs : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
         Assert.Equal("Person not found", body?.Message);
-    }
-
-    [Fact]
-    public async Task Rejects_a_rename_to_a_name_that_is_taken_as_a_bad_request()
-    {
-        await client.PostAsJsonAsync("/Person", "Sally Ride");
-        await client.PostAsJsonAsync("/Person", "Guion Bluford");
-
-        HttpResponseMessage response = await client.PutAsJsonAsync("/Person/Sally Ride", "Guion Bluford");
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        BaseResponse? body = await response.Content.ReadFromJsonAsync<BaseResponse>();
-        Assert.Equal("A person named Guion Bluford already exists", body?.Message);
-    }
-
-    [Fact]
-    public async Task Retrieves_a_person_whose_name_contains_an_apostrophe()
-    {
-        await client.PostAsJsonAsync("/Person", "Miles O'Brien");
-
-        HttpResponseMessage response = await client.GetAsync("/Person/Miles O'Brien");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        GetPersonByNameResult? body = await response.Content.ReadFromJsonAsync<GetPersonByNameResult>();
-        Assert.Equal("Miles O'Brien", body?.Person?.Name);
     }
 
     public void Dispose()

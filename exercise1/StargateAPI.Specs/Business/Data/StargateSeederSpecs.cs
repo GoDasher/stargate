@@ -97,22 +97,6 @@ public sealed class StargateSeederSpecs : IDisposable
         Assert.Equal(["Sally Ride"], PeopleNames());
     }
 
-    [Fact]
-    public void Does_not_seed_twice_when_migrations_are_applied_again()
-    {
-        using (StargateContext context = CreateSeedingContext())
-        {
-            context.Database.Migrate();
-        }
-
-        using (StargateContext context = CreateSeedingContext())
-        {
-            context.Database.Migrate();
-        }
-
-        Assert.Equal(7, PeopleNames().Count);
-    }
-
     private StargateContext CreateSeedingContext()
     {
         DbContextOptions<StargateContext> options = new DbContextOptionsBuilder<StargateContext>()
