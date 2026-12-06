@@ -1,0 +1,72 @@
+<div class="toolbar">
+  <div class="field">
+    <label for="level-filter">Level</label>
+    <select id="level-filter" [formField]="filters.level">
+      <option value="">All levels</option>
+      <option value="Information">Information</option>
+      <option value="Warning">Warning</option>
+      <option value="Error">Error</option>
+    </select>
+  </div>
+  <button type="button" (click)="logs.reload()">Refresh</button>
+</div>
+
+@if (logs.isLoading()) {
+  <p role="status">Loading logs…</p>
+} @else if (logs.error()) {
+  <div role="alert">
+    <p>{{ errorMessage() }}</p>
+    <button type="button" (click)="logs.reload()">Try again</button>
+  </div>
+} @else if (entries().length === 0) {
+  <p class="empty">
+    {{ level() === '' ? 'No log entries yet.' : 'No ' + level() + ' entries.' }}
+  </p>
+} @else {
+  <table>
+    <caption>
+      Logs, newest first
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Time</th>
+        <th scope="col">Level</th>
+        <th scope="col">Source</th>
+        <th scope="col">Message</th>
+        <th scope="col">Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (entry of entries(); track entry.id) {
+        <tr>
+          <td class="time">{{ entry.timestamp | date: 'medium' }}</td>
+          <td>
+            <span
+              class="level"
+              [class.warning]="entry.level === 'Warning'"
+              [class.error]="entry.level === 'Error' || entry.level === 'Fatal'"
+              >{{ entry.level }}</span
+            >
+          </td>
+          <td>{{ entry.source || '—' }}</td>
+          <td class="message">{{ entry.message }}</td>
+          <td>
+            @if (entry.exception || entry.properties) {
+              <details>
+                <summary>Details</summary>
+                @if (entry.exception) {
+                  <pre>{{ entry.exception }}</pre>
+                }
+                @if (entry.properties) {
+                  <pre>{{ entry.properties }}</pre>
+                }
+              </details>
+            } @else {
+              —
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

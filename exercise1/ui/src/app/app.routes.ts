@@ -15,4 +15,9 @@ export const routes: Routes = [
         (m) => m.AstronautDutiesPage,
       ),
   },
+  {
+    path: 'logs',
+    title: 'Logs | Stargate',
+    loadComponent: () => import('./process-logs/logs-page/logs-page').then((m) => m.LogsPage),
+  },
 ];
