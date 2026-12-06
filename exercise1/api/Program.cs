@@ -64,8 +64,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-app.UseHttpsRedirection();
+else
+{
+    // In Development the UI's dev proxy calls the API over plain HTTP, and the http launch profile
+    // has no HTTPS port, so redirection could only log a warning on every request.
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthorization();
 
