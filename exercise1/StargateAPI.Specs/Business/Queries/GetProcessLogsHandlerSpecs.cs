@@ -33,15 +33,24 @@ public sealed class GetProcessLogsHandlerSpecs : IDisposable
     }
 
     [Fact]
-    public async Task Returns_no_more_than_the_requested_number_of_entries()
+    public async Task Returns_only_the_newest_500_entries()
     {
-        AddLog("Information", "First");
-        AddLog("Information", "Second");
-        AddLog("Information", "Third");
+        using (StargateContext context = database.CreateContext())
+        {
+            context.ProcessLogs.AddRange(Enumerable.Range(1, 501).Select(number => new ProcessLog
+            {
+                Timestamp = DateTime.UtcNow,
+                Level = "Information",
+                Message = $"Entry {number}"
+            }));
+            context.SaveChanges();
+        }
 
-        GetProcessLogsResult result = await Handle(new GetProcessLogs { Take = 2 });
+        GetProcessLogsResult result = await Handle(new GetProcessLogs());
 
-        Assert.Equal(new[] { "Third", "Second" }, result.ProcessLogs.Select(log => log.Message));
+        Assert.Equal(500, result.ProcessLogs.Count);
+        Assert.Equal("Entry 501", result.ProcessLogs.First().Message);
+        Assert.Equal("Entry 2", result.ProcessLogs.Last().Message);
     }
 
     [Fact]

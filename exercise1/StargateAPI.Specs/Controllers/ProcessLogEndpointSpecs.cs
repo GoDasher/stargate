@@ -17,20 +17,10 @@ public sealed class ProcessLogEndpointSpecs
         HttpClient client = factory.CreateClient();
         AddLog(factory, "Error", "Unhandled exception while processing GET /Person");
 
-        GetProcessLogsResult? body = await client.GetFromJsonAsync<GetProcessLogsResult>("/ProcessLog?level=Error&take=10");
+        GetProcessLogsResult? body = await client.GetFromJsonAsync<GetProcessLogsResult>("/ProcessLog?level=Error");
 
         ProcessLog log = Assert.Single(body!.ProcessLogs);
         Assert.Equal("Unhandled exception while processing GET /Person", log.Message);
-    }
-
-    [Fact]
-    public async Task Rejects_too_many_entries_as_a_bad_request()
-    {
-        using var factory = new StargateApiFactory();
-
-        HttpResponseMessage response = await factory.CreateClient().GetAsync("/ProcessLog?take=501");
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

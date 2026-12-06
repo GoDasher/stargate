@@ -1,6 +1,5 @@
 using Dapper;
 using MediatR;
-using MediatR.Pipeline;
 using StargateAPI.Business.Data;
 using StargateAPI.Controllers;
 using StargateAPI.Logging;
@@ -11,22 +10,13 @@ namespace StargateAPI.Business.Queries
     public class GetProcessLogs : IRequest<GetProcessLogsResult>, INotLogged
     {
         public string? Level { get; set; }
-
-        public int Take { get; set; } = 100;
-    }
-
-    public class GetProcessLogsPreProcessor : IRequestPreProcessor<GetProcessLogs>
-    {
-        public Task Process(GetProcessLogs request, CancellationToken cancellationToken)
-        {
-            if (request.Take < 1 || request.Take > 500) throw new BadHttpRequestException("Take must be between 1 and 500");
-
-            return Task.CompletedTask;
-        }
     }
 
     public class GetProcessLogsHandler : IRequestHandler<GetProcessLogs, GetProcessLogsResult>
     {
+        // The table keeps growing, so one request returns only the newest entries.
+        private const int MaxEntries = 500;
+
         private readonly StargateContext _context;
         public GetProcessLogsHandler(StargateContext context)
         {
@@ -36,9 +26,9 @@ namespace StargateAPI.Business.Queries
         {
             var result = new GetProcessLogsResult();
 
-            var query = "SELECT * FROM [ProcessLog] WHERE @Level IS NULL OR Level = @Level ORDER BY Id DESC LIMIT @Take";
+            var query = "SELECT * FROM [ProcessLog] WHERE @Level IS NULL OR Level = @Level ORDER BY Id DESC LIMIT @MaxEntries";
 
-            var logs = (await _context.Connection.QueryAsync<ProcessLog>(new CommandDefinition(query, new { request.Level, request.Take }, cancellationToken: cancellationToken))).ToList();
+            var logs = (await _context.Connection.QueryAsync<ProcessLog>(new CommandDefinition(query, new { request.Level, MaxEntries }, cancellationToken: cancellationToken))).ToList();
 
             // SQLite stores no time zone. The sink writes UTC, so mark it as UTC for clients.
             foreach (var log in logs)

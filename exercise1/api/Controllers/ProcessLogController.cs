@@ -17,7 +17,7 @@ namespace StargateAPI.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> GetProcessLogs(string? level, int take = 100, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> GetProcessLogs(string? level, CancellationToken cancellationToken)
         {
             // The logs hold request contents such as names, and the API has no sign-in yet, so
             // they're only available while developing.
@@ -25,8 +25,7 @@ namespace StargateAPI.Controllers
 
             var result = await _mediator.Send(new GetProcessLogs()
             {
-                Level = level,
-                Take = take
+                Level = level
             }, cancellationToken);
 
             return this.GetResponse(result);
