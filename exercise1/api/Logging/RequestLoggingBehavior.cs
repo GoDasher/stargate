@@ -19,6 +19,8 @@ namespace StargateAPI.Logging
 
         public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
         {
+            if (request is INotLogged) return await next();
+
             var stopwatch = Stopwatch.StartNew();
 
             // If the handler throws, the exception passes straight through without a success log.

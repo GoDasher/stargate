@@ -3,10 +3,12 @@ using MediatR;
 using MediatR.Pipeline;
 using StargateAPI.Business.Data;
 using StargateAPI.Controllers;
+using StargateAPI.Logging;
 
 namespace StargateAPI.Business.Queries
 {
-    public class GetProcessLogs : IRequest<GetProcessLogsResult>
+    // Reading the logs isn't logged, or every look at them would add another entry.
+    public class GetProcessLogs : IRequest<GetProcessLogsResult>, INotLogged
     {
         public string? Level { get; set; }
 
