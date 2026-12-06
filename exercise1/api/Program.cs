@@ -3,6 +3,7 @@ using Serilog;
 using Serilog.Configuration;
 using StargateAPI.Business.Commands;
 using StargateAPI.Business.Data;
+using StargateAPI.Business.Queries;
 using StargateAPI.ExceptionHandling;
 using StargateAPI.Logging;
 
@@ -31,6 +32,7 @@ builder.Services.AddMediatR(cfg =>
     cfg.AddRequestPreProcessor<CreatePersonPreProcessor>();
     cfg.AddRequestPreProcessor<UpdatePersonPreProcessor>();
     cfg.AddRequestPreProcessor<CreateAstronautDutyPreProcessor>();
+    cfg.AddRequestPreProcessor<GetProcessLogsPreProcessor>();
     cfg.RegisterServicesFromAssemblies(typeof(Program).Assembly);
     cfg.AddOpenBehavior(typeof(RequestLoggingBehavior<,>));
 });

@@ -32,15 +32,19 @@ public sealed class StargateApiFactory : WebApplicationFactory<PersonController>
     private readonly string connectionString =
         $"DataSource=stargate-tests-{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
     private readonly SqliteConnection keepAliveConnection;
+    private readonly string environment;
 
-    public StargateApiFactory()
+    /// <param name="environment">The hosting environment to run the API in; Development by default.</param>
+    public StargateApiFactory(string environment = "Development")
     {
         keepAliveConnection = new SqliteConnection(connectionString);
+        this.environment = environment;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         keepAliveConnection.Open();
+        builder.UseEnvironment(environment);
 
         builder.ConfigureTestServices(services =>
         {
