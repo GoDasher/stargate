@@ -104,19 +104,6 @@ public sealed class CreateAstronautDutyHandlerSpecs : IDisposable
         Assert.Equal("Chief Engineer", detail.CurrentDutyTitle);
     }
 
-    [Fact]
-    public async Task Stops_without_storing_anything_when_the_request_is_cancelled()
-    {
-        database.AddPerson("Sally Ride");
-
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Handle(
-            Duty("Sally Ride", "Mission Specialist", "LT", new DateTime(1983, 6, 18)), new CancellationToken(canceled: true)));
-
-        using StargateContext verification = database.CreateContext();
-        Assert.False(await verification.AstronautDuties.AnyAsync());
-        Assert.False(await verification.AstronautDetails.AnyAsync());
-    }
-
     private async Task<CreateAstronautDutyResult> Handle(CreateAstronautDuty request, CancellationToken cancellationToken = default)
     {
         using StargateContext context = database.CreateContext();

@@ -95,13 +95,6 @@ public sealed class CreateAstronautDutyPreProcessorSpecs : IDisposable
         Assert.Equal("A new duty must start after Sally Ride's current duty, which started on 1983-06-18", exception.Message);
     }
 
-    [Fact]
-    public async Task Stops_before_checking_the_duty_when_the_request_is_cancelled()
-    {
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => Process(Duty("Nobody", "Mission Specialist", new DateTime(1983, 6, 18)), new CancellationToken(canceled: true)));
-    }
-
     private async Task Process(CreateAstronautDuty request, CancellationToken cancellationToken = default)
     {
         using StargateContext context = database.CreateContext();

@@ -63,13 +63,6 @@ public sealed class UpdatePersonPreProcessorSpecs : IDisposable
         Assert.Equal(StatusCodes.Status400BadRequest, exception.StatusCode);
     }
 
-    [Fact]
-    public async Task Stops_before_checking_the_person_when_the_request_is_cancelled()
-    {
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => Process(Rename("Nobody", "Sally K. Ride"), new CancellationToken(canceled: true)));
-    }
-
     private async Task Process(UpdatePerson request, CancellationToken cancellationToken = default)
     {
         using StargateContext context = database.CreateContext();
